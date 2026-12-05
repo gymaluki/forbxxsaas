@@ -35,7 +35,7 @@ async function buscarUsuarioPorEmail(email) {
 export default async function handler(req, res) {
   if (req.method !== "POST") return responder(res, 405, { erro: "use POST" });
 
-  const segredoRecebido = req.headers["x-webhook-secret"] || req.query?.secret;
+  const segredoRecebido = req.headers["x-webhook-secret"] || req.query?.secret || req.query?.token;
   if (!process.env.APPLYFY_WEBHOOK_SECRET || segredoRecebido !== process.env.APPLYFY_WEBHOOK_SECRET) {
     return responder(res, 401, { erro: "Assinatura inválida." });
   }
