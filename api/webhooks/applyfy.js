@@ -1,18 +1,18 @@
 // Webhook da ApplyFy: quando alguém compra na landing page, cria (ou renova)
 // o acesso do comprador ao painel.
 //
-//   POST /api/webhooks/applyfy
+//   POST /api/webhooks/applyfy?token=<APPLYFY_WEBHOOK_SECRET>
 //
-// ATENÇÃO: ajuste os nomes "email", "plano"/"plan" e "id"/"transaction_id"/
-// "order_id" abaixo para os campos que a ApplyFy REALMENTE manda no payload
-// — não tenho a documentação dela pra confirmar os nomes exatos, isso é um
-// esqueleto a validar com um envio de teste.
+// Formato confirmado com um evento de teste real da ApplyFy em 05/12/2026:
+// { event: "TRANSACTION_PAID", client: { email }, transaction: { id, status },
+//   subscription: { intervalType: "MONTHS"|"YEARS", intervalCount } }
+// Só processa o evento TRANSACTION_PAID; os outros (chargeback, reembolso
+// etc., que também chegam nessa mesma URL) são só confirmados, sem ação.
 
 import { db, responder, registrar } from "../_lib/ml/base.js";
 import { chaveSecreta, urlDoProjeto } from "../_lib/chavesSupabase.js";
 
 const SENHA_PADRAO = "12345678";
-const DIAS = { mensal: 30, anual: 365 };
 
 async function authAdmin(caminho, opcoes = {}) {
   const chave = chaveSecreta();
@@ -33,25 +33,16 @@ async function buscarUsuarioPorEmail(email) {
 }
 
 export default async function handler(req, res) {
-  // TEMPORÁRIO: só pra descobrir o formato real do envio da ApplyFy. Remover depois.
-  console.log("[applyfy] método:", req.method, "query:", JSON.stringify(req.query), "corpo:", JSON.stringify(req.body));
-
   if (req.method !== "POST") return responder(res, 405, { erro: "use POST" });
 
   const segredoRecebido = req.headers["x-webhook-secret"] || req.query?.secret || req.query?.token;
   if (!process.env.APPLYFY_WEBHOOK_SECRET || segredoRecebido !== process.env.APPLYFY_WEBHOOK_SECRET) {
-    console.log("[applyfy] segredo recebido não bateu:", segredoRecebido);
     return responder(res, 401, { erro: "Assinatura inválida." });
   }
 
   const corpo = req.body || {};
-  const email = String(corpo.email || "").trim().toLowerCase();
-  const planoRecebido = String(corpo.plano || corpo.plan || "mensal").toLowerCase();
-  const plano = planoRecebido.includes("anual") || planoRecebido.includes("annual") ? "anual" : "mensal";
-  const idEvento = String(corpo.id || corpo.transaction_id || corpo.order_id || "");
-
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return responder(res, 400, { erro: "E-mail inválido no payload." });
-  if (!idEvento) return responder(res, 400, { erro: "Faltou o id do evento no payload (pra evitar duplicar)." });
+  const idEvento = String(corpo.transaction?.id || corpo.orderId || "");
+  if (!idEvento) return responder(res, 400, { erro: "Faltou o id da transação no payload (pra evitar duplicar)." });
 
   const jaProcessado = await db(`webhook_events?marketplace=eq.applyfy&idempotency_key=eq.${idEvento}&select=id`);
   if (Array.isArray(jaProcessado) && jaProcessado.length) {
@@ -60,8 +51,23 @@ export default async function handler(req, res) {
   await db("webhook_events", {
     method: "POST",
     headers: { Prefer: "return=minimal" },
-    body: JSON.stringify({ marketplace: "applyfy", topic: "compra", external_user_id: email, idempotency_key: idEvento, payload: corpo }),
+    body: JSON.stringify({ marketplace: "applyfy", topic: corpo.event || null, external_user_id: corpo.client?.email || null, idempotency_key: idEvento, payload: corpo }),
   });
+
+  // Só concede/renova acesso em pagamento confirmado; os outros eventos
+  // (chargeback, reembolso...) só ficam registrados em webhook_events acima.
+  if (corpo.event !== "TRANSACTION_PAID") {
+    return responder(res, 200, { ok: true, ignorado: true });
+  }
+
+  const email = String(corpo.client?.email || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return responder(res, 400, { erro: "E-mail inválido no payload." });
+
+  const intervalType = String(corpo.subscription?.intervalType || "MONTHS").toUpperCase();
+  const intervalCount = Number(corpo.subscription?.intervalCount) || 1;
+  const anual = intervalType.startsWith("YEAR");
+  const plano = anual ? "anual" : "mensal";
+  const dias = (anual ? 365 : 30) * intervalCount;
 
   let usuario = await buscarUsuarioPorEmail(email);
   let criado = false;
@@ -79,8 +85,9 @@ export default async function handler(req, res) {
   }
 
   const id = usuario.id;
-  const dias = DIAS[plano];
 
+  // Renovação soma a partir de hoje ou do vencimento atual, o que for maior
+  // (quem renova antes de vencer não perde os dias que ainda tinha).
   const atual = await db(`profiles?id=eq.${id}&select=acesso_expira_em`);
   const expiraAtual = atual?.[0]?.acesso_expira_em ? new Date(atual[0].acesso_expira_em) : null;
   const base = expiraAtual && expiraAtual > new Date() ? expiraAtual : new Date();
