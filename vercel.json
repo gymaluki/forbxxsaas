@@ -1,0 +1,56 @@
+{
+  "crons": [
+    {
+      "path": "/api/ms-digital-sync",
+      "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/ms-digital-sync",
+      "schedule": "0 15 * * *"
+    },
+    {
+      "path": "/api/ml/estoque-anuncios",
+      "schedule": "10 3 * * *"
+    },
+    {
+      "path": "/api/ml/estoque-anuncios",
+      "schedule": "10 15 * * *"
+    },
+    {
+      "path": "/api/ml/renovar-caidas",
+      "schedule": "50 2 * * *"
+    }
+  ],
+  "functions": {
+    "api/ms-digital-sync.js": {
+      "maxDuration": 60
+    },
+    "api/ml/[acao].js": {
+      "maxDuration": 60
+    },
+    "api/admin/[acao].js": {
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/fornecedor",
+      "destination": "/fornecedor/index.html"
+    },
+    {
+      "source": "/fornecedor/login",
+      "destination": "/fornecedor/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/fornecedor/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    }
+  ]
+}

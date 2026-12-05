@@ -1,9 +1,22 @@
-import base64
-s=open('/home/claude/fornecedor/app.src.html',encoding='utf-8').read()
-for i in range(1,9):
-    s=s.replace('__p%d__'%i,'data:image/jpeg;base64,'+base64.b64encode(open('/home/claude/fornecedor/assets/p%d.jpg'%i,'rb').read()).decode())
-s=s.replace('__logo2__','data:image/png;base64,'+base64.b64encode(open('/home/claude/fornecedor/assets/logo2.png','rb').read()).decode())
-s=s.replace('__logo__','data:image/png;base64,'+base64.b64encode(open('/home/claude/fornecedor/assets/logo.png','rb').read()).decode())
-for k,f in (('ml','ml'),('shopee','shopee')):
-    s=s.replace('__%s__'%k,'data:image/png;base64,'+base64.b64encode(open('/home/claude/fornecedor/assets/%s.png'%f,'rb').read()).decode())
-open('/home/claude/fornecedor/app.html','w',encoding='utf-8').write(s)
+# Gera o index.html do painel a partir de app.src.html, embutindo as imagens.
+# Uso: python buildapp.py   (de qualquer pasta; os caminhos sao relativos a este arquivo)
+import base64, os
+
+A = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(A, '..', 'index.html')
+
+
+def uri(nome, tipo):
+    with open(os.path.join(A, 'assets', nome), 'rb') as f:
+        return 'data:image/%s;base64,' % tipo + base64.b64encode(f.read()).decode()
+
+
+s = open(os.path.join(A, 'app.src.html'), encoding='utf-8').read()
+for i in range(1, 9):
+    s = s.replace('__p%d__' % i, uri('p%d.jpg' % i, 'jpeg'))
+s = s.replace('__logo2__', uri('logo2.png', 'png'))
+s = s.replace('__logo__', uri('logo.png', 'png'))
+for k in ('ml', 'shopee'):
+    s = s.replace('__%s__' % k, uri(k + '.png', 'png'))
+open(OUT, 'w', encoding='utf-8').write(s)
+print('index.html gerado:', os.path.normpath(OUT))

@@ -1,0 +1,16 @@
+{
+  "name": "forboox",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "build:painel": "python fonte-editavel/buildapp.py"
+  },
+  "dependencies": {
+    "@sparticuz/chromium": "^153.0.0",
+    "pdf-lib": "^1.17.1",
+    "puppeteer-core": "^25.16.0"
+  }
+}

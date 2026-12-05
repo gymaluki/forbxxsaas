@@ -1,0 +1,556 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+
+  /* A cor de fundo mora aqui, e não só nas telas.
+     Sem isto, rolar além do conteúdo — ou o efeito elástico do iPhone —
+     mostra o branco do navegador, e parece que a página quebrou. Foi o que
+     aconteceu na landing em 27/10: a barra no lugar e tudo branco embaixo. */
+  background-color: #06151e;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #06151e;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #475569;
+}
+
+/* Grid pattern for hero */
+.grid-pattern {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* Glow effect */
+.glow-blue {
+  box-shadow: 0 0 120px rgba(255, 255, 255, 0.15);
+}
+
+/* Button transitions */
+.btn-transition {
+  transition: all 0.2s ease;
+}
+
+/* Mockup window dots */
+.window-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease forwards;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-slide-up {
+  animation: slideUp 0.6s ease forwards;
+}
+
+/* Leve flutuação do mockup na Hero — discreta, sem exagero */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+/* Glow "respirando" lentamente atrás do mockup na Hero */
+@keyframes glowPulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 0.85; }
+}
+
+.animate-glow-pulse {
+  animation: glowPulse 5s ease-in-out infinite;
+}
+
+/* ============================================================
+   CELULAR: sem animação contínua e sem desfoque gigante
+   ============================================================
+
+   O hero tem um brilho de 800px com desfoque, outro de 130px animado e a
+   imagem flutuando. No computador isso roda na placa de vídeo e passa
+   despercebido. No celular é o contrário: desfoque grande é das contas mais
+   caras que existem, e animá-lo obriga o aparelho a refazer a conta 60 vezes
+   por segundo, para sempre — mesmo com a pessoa parada lendo.
+
+   Foi o que travou a landing no iPhone em 27/10. Aqui as animações param e o
+   brilho de fundo some abaixo de 1024px. A página perde um efeito que quase
+   ninguém notaria no celular, e ganha rolagem que funciona.
+
+   O mesmo vale para quem pede menos movimento no sistema, em qualquer tela. */
+@media (max-width: 1023px) {
+  .animate-float,
+  .animate-glow-pulse {
+    animation: none !important;
+  }
+
+  .brilho-do-hero {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .animate-glow-pulse {
+    animation: none !important;
+  }
+}
+
+/* ============================================================
+   FullEstoque — AnimatedGradientBorder (borda com gradiente rotativo)
+   ============================================================ */
+@keyframes gradient-rotate {
+  from {
+    --gradient-angle: 0deg;
+  }
+  to {
+    --gradient-angle: 360deg;
+  }
+}
+
+.fornexa-gradient-border {
+  position: relative;
+}
+
+/* Gira continuamente, devagar (padrão sofisticado, não "gamer") */
+.fornexa-gradient-border-auto {
+  animation: gradient-rotate var(--animation-duration, 8s) linear infinite;
+}
+
+/* Parado por padrão; gira suavemente só ao passar o mouse */
+.fornexa-gradient-border-hover {
+  animation: none;
+}
+
+.fornexa-gradient-border-hover:hover {
+  animation: gradient-rotate var(--animation-duration, 8s) linear infinite;
+}
+
+/* Gira continuamente; pausa ao passar o mouse */
+.fornexa-gradient-border-stop-hover {
+  animation: gradient-rotate var(--animation-duration, 8s) linear infinite;
+}
+
+.fornexa-gradient-border-stop-hover:hover {
+  animation-play-state: paused;
+}
+
+/* ============================================================
+   FullEstoque — Login: sequência de entrada
+   Um único movimento orquestrado: os blocos sobem em cascata.
+   O atraso vem de --rise-delay, definido inline em cada item.
+   ============================================================ */
+@keyframes lgnRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.lgn-rise {
+  opacity: 0;
+  animation: lgnRise 0.55s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  animation-delay: var(--rise-delay, 0s);
+}
+
+/* Filete do extrato: some nas pontas, então a régua não "corta" o painel */
+.lgn-rule {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.14) 12%,
+    rgba(255, 255, 255, 0.14) 88%,
+    transparent
+  );
+}
+
+/* ============================================================
+   Acessibilidade — respeita quem pediu menos movimento
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .lgn-rise {
+    opacity: 1;
+  }
+}
+/* O brilho atrás do cartão Premium.
+   Desfoque de 140px num círculo de 450px, animado para sempre — a mesma conta
+   que travou o hero no celular. Abaixo de 1024px ele simplesmente não existe:
+   num telefone ele fica atrás do cartão e quase não se vê, mas o aparelho
+   refaz o desfoque a cada quadro enquanto a pessoa rola. */
+@media (max-width: 1023px) {
+  .premium-card::before {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .premium-card::before {
+    animation: none !important;
+  }
+}
+
+/* ============================================================
+   CELULAR: o link da barra salta, não desliza
+   ============================================================
+
+   Clicar em "Como funciona" ou "Planos" rolava suavemente até a seção. No
+   computador é bonito. No celular o navegador tem que pintar cada quadro de
+   uma viagem de milhares de pixels — e não dá conta: a seção chega cortada no
+   meio, ou a tela fica preta até a rolagem parar e ele finalmente pintar.
+
+   Saltando direto, ele pinta uma vez só, no destino. Perde-se o deslize;
+   ganha-se a página aparecendo na hora do clique. */
+@media (max-width: 1023px) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ============================================================
+   FullEstoque — botões em pílula, com preenchimento branco
+   ============================================================
+
+   O branco entra pela esquerda num `::before` que só muda de `transform`:
+   escala no eixo X de 0 a 1. Escala e opacidade são as duas únicas coisas que
+   o navegador resolve sozinho, sem refazer o layout — é o que torna o efeito
+   barato o bastante para rodar num telefone.
+
+   O `::before` precisa ficar ATRÁS do texto. Um pseudo-elemento posicionado é
+   pintado depois do texto do próprio elemento, então ele cobriria a palavra.
+   Por isso o conteúdo de cada botão vai dentro de um `<span>`, que volta para
+   cima pelo `z-index` abaixo.
+
+   No computador o branco entra ao passar o mouse; no celular, ao tocar — é
+   para isso que serve o `@media (hover: hover)`, que separa os dois. */
+.btn-fnx {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9999px;
+  isolation: isolate;
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out;
+}
+
+.btn-fnx::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  border-radius: inherit;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 400ms ease-out;
+  z-index: 0;
+}
+
+.btn-fnx > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (hover: hover) {
+  .btn-fnx:hover::before {
+    transform: scaleX(1);
+  }
+
+  .btn-fnx:hover {
+    color: #06151e;
+  }
+}
+
+.btn-fnx:active::before {
+  transform: scaleX(1);
+}
+
+.btn-fnx:active {
+  color: #06151e;
+  transform: translateY(2px);
+}
+
+/* Primário: amarelo com volume. A sombra sólida embaixo é a "espessura" do
+   botão, e é ela que some ao clicar — por isso ele parece afundar. */
+.btn-fnx-primario {
+  background-image: linear-gradient(180deg, #ffdd4d 0%, #ffd300 60%, #f2c700 100%);
+  color: #06151e;
+  box-shadow: 0 4px 0 #b89a00, 0 8px 24px rgba(255, 211, 0, 0.3);
+}
+
+.btn-fnx-primario:active {
+  box-shadow: 0 2px 0 #b89a00, 0 4px 14px rgba(255, 211, 0, 0.25);
+}
+
+/* Secundário: só a borda, para não competir com o primário. */
+.btn-fnx-secundario {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-fnx,
+  .btn-fnx::before {
+    transition: none !important;
+  }
+}
+
+/* ============================================================
+   Tela de acesso (login e cadastro) — src/components/auth/TelaDeAcesso.tsx
+   Abre toda azul petróleo e a folha clara sobe sozinha, com a borda curva.
+   No PC (>= 900px) a faixa azul ganha a trilha do pedido com o pacote.
+   ============================================================ */
+.acesso-tela {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 640px;
+  overflow: hidden;
+  background: #041016;
+}
+
+.acesso-marca {
+  position: absolute;
+  left: 32px;
+  right: 24px;
+  top: clamp(40px, 6vh, 64px);
+  transform: translateY(30vh);
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.acesso-folha {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: clamp(240px, 31vh, 300px);
+  background: #f4f6f7;
+  transform: translateY(calc(100% + 200px));
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.acesso-curva {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% - 2px);
+  width: 100%;
+  height: 120px;
+  display: block;
+}
+
+.acesso-conteudo {
+  height: 100%;
+  overflow-y: auto;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.35s ease, transform 0.45s ease;
+}
+
+.acesso-tela.is-aberto .acesso-marca,
+.acesso-tela.is-aberto .acesso-folha {
+  transform: none;
+}
+
+.acesso-tela.is-aberto .acesso-conteudo {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.5s;
+}
+
+@media (min-width: 900px) {
+  .acesso-marca {
+    left: clamp(24px, 6vw, 80px);
+  }
+
+  .acesso-folha {
+    top: clamp(260px, 38vh, 330px);
+  }
+
+  .acesso-curva {
+    height: 140px;
+  }
+}
+
+/* Trilha do pedido com o pacote (só PC) */
+@keyframes mx-move { 0%, 18% { left: 0 } 30%, 48% { left: 160px } 60%, 78% { left: 320px } 90%, 100% { left: 480px } }
+@keyframes mx-fill { 0%, 18% { width: 0 } 30%, 48% { width: 160px } 60%, 78% { width: 320px } 90%, 100% { width: 480px } }
+@keyframes mx-bob { 0%, 100% { transform: translateY(0) rotate(-5deg) } 50% { transform: translateY(-3px) rotate(5deg) } }
+@keyframes mx-s2 { 0%, 29% { color: #5e6e79 } 31%, 100% { color: #ffffff } }
+@keyframes mx-s3 { 0%, 59% { color: #5e6e79 } 61%, 100% { color: #ffffff } }
+@keyframes mx-s4 { 0%, 89% { color: #5e6e79 } 91%, 100% { color: #ffd300 } }
+@keyframes mx-in { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+
+.mx-trilha {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .mx-trilha {
+    display: block;
+    animation: mx-in 0.6s 1.3s ease both;
+  }
+}
+
+.mx-pk { animation: mx-move 6s 1.3s cubic-bezier(0.6, 0, 0.3, 1) infinite; }
+.mx-ico { animation: mx-bob 0.6s ease-in-out infinite; }
+.mx-fill { animation: mx-fill 6s 1.3s cubic-bezier(0.6, 0, 0.3, 1) infinite; }
+.mx-2 { animation: mx-s2 6s 1.3s steps(1) infinite; }
+.mx-3 { animation: mx-s3 6s 1.3s steps(1) infinite; }
+.mx-4 { animation: mx-s4 6s 1.3s steps(1) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .acesso-marca,
+  .acesso-folha,
+  .acesso-conteudo {
+    transition: none !important;
+  }
+
+  .mx-trilha,
+  .mx-pk,
+  .mx-ico,
+  .mx-fill,
+  .mx-2,
+  .mx-3,
+  .mx-4 {
+    animation: none !important;
+  }
+}
+
+/* Animações do formulário de acesso (vindas da opção C) */
+@keyframes acesso-treme { 0%, 100% { transform: translateX(0) } 20% { transform: translateX(-8px) } 40% { transform: translateX(7px) } 60% { transform: translateX(-5px) } 80% { transform: translateX(3px) } }
+/* Duas cópias iguais: alternar entre elas faz o tremor rodar de novo a cada erro */
+@keyframes acesso-treme-b { 0%, 100% { transform: translateX(0) } 20% { transform: translateX(-8px) } 40% { transform: translateX(7px) } 60% { transform: translateX(-5px) } 80% { transform: translateX(3px) } }
+@keyframes acesso-pop { 0% { transform: scale(0.6); opacity: 0 } 60% { transform: scale(1.08); opacity: 1 } 100% { transform: scale(1) } }
+@keyframes acesso-aviso { from { opacity: 0; transform: translateY(-6px) scale(0.98) } to { opacity: 1; transform: none } }
+@keyframes acesso-check { from { stroke-dashoffset: 24 } to { stroke-dashoffset: 0 } }
+@keyframes acesso-barra { from { width: 0 } to { width: 100% } }
+@keyframes acesso-brilho { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 211, 0, 0) } 50% { box-shadow: 0 0 0 10px rgba(255, 211, 0, 0.16) } }
+
+.acesso-treme-a { animation: acesso-treme 0.45s ease; }
+.acesso-treme-b { animation: acesso-treme-b 0.45s ease; }
+.acesso-aviso { animation: acesso-aviso 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.acesso-pop { animation: acesso-pop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1.2) both; }
+.acesso-check { stroke-dasharray: 24; animation: acesso-check 0.4s 0.1s ease-out both; }
+.acesso-barra { animation-name: acesso-barra; animation-timing-function: ease-in-out; animation-fill-mode: both; }
+.acesso-brilho { animation: acesso-brilho 1.2s ease-in-out 2; }
+
+.acesso-botao { transition: transform 0.15s ease, background-color 0.2s ease; }
+.acesso-botao:not(:disabled):hover { transform: translateY(-1px); }
+.acesso-botao:not(:disabled):active { transform: translateY(1px) scale(0.99); }
+
+@media (prefers-reduced-motion: reduce) {
+  .acesso-treme-a,
+  .acesso-treme-b,
+  .acesso-aviso,
+  .acesso-pop,
+  .acesso-check,
+  .acesso-barra,
+  .acesso-brilho {
+    animation: none !important;
+  }
+
+  .acesso-check {
+    stroke-dashoffset: 0;
+  }
+
+  .acesso-barra {
+    width: 100%;
+  }
+
+  .acesso-botao,
+  .acesso-botao:hover,
+  .acesso-botao:active {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* Divulgar: a caixa da mensagem pisca em amarelo quando "Gerar com IA" troca a frase */
+@keyframes divulgar-frase-nova {
+  from { background-color: rgba(255, 211, 0, 0.28); border-color: #ffd300; }
+}
+.divulgar-frase-nova { animation: divulgar-frase-nova 0.9s ease-out; }
+.dark .divulgar-frase-nova { animation-name: divulgar-frase-nova-escuro; }
+@keyframes divulgar-frase-nova-escuro {
+  from { background-color: rgba(255, 211, 0, 0.12); border-color: #ffd300; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .divulgar-frase-nova,
+  .dark .divulgar-frase-nova { animation: none; }
+}
+
+/* Pedidos: linha do tempo do pedido do vendedor */
+@keyframes pedido-trilho { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+@keyframes pedido-trilho-v { from { transform: scaleY(0) } to { transform: scaleY(1) } }
+@keyframes pedido-entra { 0% { transform: scale(0.5); opacity: 0 } 70% { transform: scale(1.1); opacity: 1 } 100% { transform: scale(1) } }
+@keyframes pedido-pulso { 0% { box-shadow: 0 0 0 0 rgba(255, 211, 0, 0.55) } 70% { box-shadow: 0 0 0 12px rgba(255, 211, 0, 0) } 100% { box-shadow: 0 0 0 0 rgba(255, 211, 0, 0) } }
+@keyframes pedido-pulso-verde { 0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5) } 70% { box-shadow: 0 0 0 12px rgba(34, 197, 94, 0) } 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0) } }
+@keyframes pedido-caminhao { 0%, 100% { transform: translateX(0) } 50% { transform: translateX(3px) } }
+
+.pedido-trilho { transform-origin: left; animation: pedido-trilho 0.9s 0.15s cubic-bezier(0.4, 0, 0.2, 1) both; }
+.pedido-trilho-v { transform-origin: top; animation: pedido-trilho-v 0.35s cubic-bezier(0.4, 0, 0.2, 1) both; }
+.pedido-entra { animation: pedido-entra 0.45s cubic-bezier(0.2, 0.8, 0.2, 1.2) both; }
+.pedido-pulso { animation: pedido-pulso 1.8s ease-out 0.9s infinite; }
+.pedido-pulso-verde { animation: pedido-pulso-verde 1.8s ease-out 0.9s 3; }
+.pedido-caminhao { animation: pedido-caminhao 1.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pedido-trilho, .pedido-trilho-v, .pedido-entra, .pedido-pulso, .pedido-pulso-verde, .pedido-caminhao { animation: none !important; }
+}
