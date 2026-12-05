@@ -33,10 +33,14 @@ async function buscarUsuarioPorEmail(email) {
 }
 
 export default async function handler(req, res) {
+  // TEMPORÁRIO: só pra descobrir o formato real do envio da ApplyFy. Remover depois.
+  console.log("[applyfy] método:", req.method, "query:", JSON.stringify(req.query), "corpo:", JSON.stringify(req.body));
+
   if (req.method !== "POST") return responder(res, 405, { erro: "use POST" });
 
   const segredoRecebido = req.headers["x-webhook-secret"] || req.query?.secret || req.query?.token;
   if (!process.env.APPLYFY_WEBHOOK_SECRET || segredoRecebido !== process.env.APPLYFY_WEBHOOK_SECRET) {
+    console.log("[applyfy] segredo recebido não bateu:", segredoRecebido);
     return responder(res, 401, { erro: "Assinatura inválida." });
   }
 
