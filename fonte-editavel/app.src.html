@@ -367,7 +367,7 @@ async function doLogin(email,pw){
  const {data,error}=await SB.auth.signInWithPassword({email,password:pw});
  if(error)return {err:authErr(error.message)};
  const r=await roleOf(data.user.id);
- if(r.role==='seller'&&r.expira&&new Date(r.expira)<new Date()){
+ if(r.role==='seller'&&(!r.expira||new Date(r.expira)<new Date())){
   await SB.auth.signOut();
   return {err:'Seu acesso expirou. Renove seu plano para continuar.'};
  }
@@ -1397,7 +1397,7 @@ const emptyBox=(ic,t,sub)=>`<div class="empty">${ico(IC[ic],'#6b7488',44)}<b>${t
 
 /* ---------- LOGIN ---------- */
 function loginView(){
-const su=SB&&AUTH.mode==='signup';
+const su=false;
 const ck='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17120a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
 const it=(t,d)=>`<div style="display:flex;gap:14px;align-items:flex-start"><span style="flex:none;width:30px;height:30px;border-radius:10px;background:linear-gradient(145deg,#ffd84a,#f0b000);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(248,192,0,.3)">${ck}</span><div><b style="font-size:16px;color:#fff">${t}</b><div style="color:#9aa3b2;font-size:14px;margin-top:3px;line-height:1.5">${d}</div></div></div>`;
 const f=(ic,l,inp)=>`<div class="field" style="margin-bottom:18px"><label style="display:block;margin-bottom:8px;color:#c9d0dc;font-size:13px;font-weight:600">${l}</label><div class="lgin">${ico(IC[ic],'#7d8799',18)}${inp}</div></div>`;
@@ -1429,7 +1429,7 @@ return `<style>
 ${f('mail','E-mail','<input name="email" type="email" placeholder="voce@email.com" autocomplete="email">')}
 ${f('lock','Senha','<input name="pw" id="lgpw" type="password" placeholder="'+(su?'Pelo menos 8 caracteres':'Sua senha')+'" autocomplete="'+(su?'new-password':'current-password')+'"><button type="button" data-a="eye" aria-label="Mostrar senha">'+ico('M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z','#7d8799',18)+'</button>')}
 <button class="btn" style="width:100%;padding:16px;margin-top:6px;font-size:16px;border-radius:14px;box-shadow:0 8px 30px rgba(248,192,0,.35)">${su?'Criar conta':'Entrar no painel'}</button>
-${SB?`<p style="text-align:center;font-size:14px;color:#9aa3b2;margin:22px 0 0">${su?'Já tem conta?':'Ainda não tem conta?'} <a href="#" data-a="authMode" style="color:#ffd21f;font-weight:600">${su?'Entrar':'Criar conta'}</a></p>`:'<p style="text-align:center;font-size:12px;color:#657089;margin:22px 0 0">Modo demonstração: o Supabase ainda não foi configurado. Qualquer e-mail entra como vendedor.</p>'}${window.name==='embed'?'<p style="text-align:center;margin:12px 0 0"><a href="#" data-a="back" style="color:#9aa3b2;font-size:13px">← Voltar ao site</a></p>':''}
+${SB?'':'<p style="text-align:center;font-size:12px;color:#657089;margin:22px 0 0">Modo demonstração: o Supabase ainda não foi configurado. Qualquer e-mail entra como vendedor.</p>'}${window.name==='embed'?'<p style="text-align:center;margin:12px 0 0"><a href="#" data-a="back" style="color:#9aa3b2;font-size:13px">← Voltar ao site</a></p>':''}
 </form></main></div>`}
 
 /* ---------- SHELL ---------- */
@@ -1965,10 +1965,9 @@ document.addEventListener('change',e=>{
 document.addEventListener('submit',e=>{
  const f=e.target.dataset.form;if(!f)return;e.preventDefault();const d=new FormData(e.target);
  if(f==='login'){const em=(d.get('email')||'').trim().toLowerCase(),pw=d.get('pw')||'';if(!em||!pw)return toast('Preencha e-mail e senha');
-  const su=SB&&AUTH.mode==='signup';if(su&&pw.length<8)return toast('A senha precisa ter pelo menos 8 caracteres');
   if(AUTH.busy)return;const b=e.target.querySelector('button.btn'),bt=b.textContent;AUTH.busy=true;b.disabled=true;b.textContent='Aguarde…';
   const done=()=>{AUTH.busy=false;b.disabled=false;b.textContent=bt};
-  (su?doSignup(em,pw):doLogin(em,pw)).then(r=>{done();if(r.err)return toast(r.err);if(r.msg){AUTH.mode='login';render();return toast(r.msg)}AUTH.mode='login';enter(r,em)}).catch(()=>{done();toast('Sem conexão com o servidor. Tente de novo.')})}
+  doLogin(em,pw).then(r=>{done();if(r.err)return toast(r.err);enter(r,em)}).catch(()=>{done();toast('Sem conexão com o servidor. Tente de novo.')})}
  if(f==='eqNovo'){eqCadastrar(e.target);return}
  if(f==='devnova'){SB.rpc('registrar_devolucao',{p_order_id:+d.get('o'),p_motivo:d.get('m'),p_codigo:d.get('c')||null}).then(({data,error})=>{if(error||(data&&data.ok===false))return toast((error&&error.message)||data.erro);closeModal();toast('Devolução registrada. O fornecedor foi avisado.');carregaDevVendedor();loadOrders()})}
  if(f==='chnovo'){const o=d.get('o');SB.rpc('vendedor_abre_chamado',{p_order_id:o?+o:null,p_assunto:d.get('s'),p_mensagem:d.get('m')}).then(({data,error})=>{if(error)return toast(error.message);closeModal();toast('Chamado aberto. O fornecedor responde por aqui.');carregaChamados()})}
