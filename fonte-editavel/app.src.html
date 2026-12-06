@@ -1452,17 +1452,31 @@ function shell(){
 <button class="btn ghost sm" data-a="theme" style="padding:9px" aria-label="Alternar tema">${ico(IC.moon,'#fff',18)}</button>
 <button class="btn ghost sm" data-a="logout" style="padding:9px" aria-label="Sair">${ico(IC.logout,'#fff',18)}</button></div></header>
 <main id="main" style="padding:26px 24px 60px;max-width:1180px"></main></div></div><button class="fab" data-a="support" aria-label="Suporte">${ico(IC.head,'#17120a',24)}</button>`}
+let HIST_K=null;
+function histPush(){
+ const k=SUP.mode+'|'+S.screen;
+ if(k===HIST_K)return;
+ HIST_K=k;
+ history.pushState({screen:S.screen,mode:SUP.mode},'');
+}
 function render(){
  if(!S.logged){$('#app').innerHTML=loginView();return}
  $('#app').innerHTML=shell();
- if(SUP.mode==='supplier'){$('#main').innerHTML=(SVIEWS[S.screen]||SVIEWS.pedidos)();if(SB&&S.screen==='pedidos'&&PT.estado==='nada')ptCarregar();return}
+ if(SUP.mode==='supplier'){$('#main').innerHTML=(SVIEWS[S.screen]||SVIEWS.pedidos)();if(SB&&S.screen==='pedidos'&&PT.estado==='nada')ptCarregar();histPush();return}
  $('#main').innerHTML=VIEWS[S.screen]();
  if(S.screen==='catalogo')catGrid();
  if(S.screen==='preparar')anPos();
  if(S.screen==='integ'&&SB&&S.mlAcc.length&&!S.contaML)carregaContaML();
  if(S.screen==='fornecedores'&&SB&&!S.forn)carregaForn();
  if(S.screen==='pedidos'&&SUP.mode!=='supplier'&&SB&&S.mlAcc.length&&!S.pend)carregaPend();
+ histPush();
 }
+window.addEventListener('popstate',e=>{
+ if(!S.logged||!e.state||!e.state.screen)return;
+ SUP.mode=e.state.mode||'seller';S.screen=e.state.screen;
+ HIST_K=SUP.mode+'|'+S.screen;
+ render();
+});
 function head(t,s,btn=''){return `<div class="head"><div><h1 class="h1">${t}</h1><p class="sub">${s}</p></div><div class="row">${btn}</div></div>`}
 
 /* ---------- VIEWS ---------- */
