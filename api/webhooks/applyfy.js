@@ -8,6 +8,10 @@
 //   subscription: { intervalType: "MONTHS"|"YEARS", intervalCount } }
 // Só processa o evento TRANSACTION_PAID; os outros (chargeback, reembolso
 // etc., que também chegam nessa mesma URL) são só confirmados, sem ação.
+//
+// Essa mesma URL recebe o webhook de qualquer conta ApplyFy que venda acesso
+// a este painel (ex.: a loja própria em forboox.com.br e a de um parceiro em
+// outro domínio), desde que configurada com o mesmo APPLYFY_WEBHOOK_SECRET.
 
 import { db, responder, registrar } from "../_lib/ml/base.js";
 import { chaveSecreta, urlDoProjeto } from "../_lib/chavesSupabase.js";
