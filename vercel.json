@@ -40,6 +40,10 @@
     {
       "source": "/fornecedor/login",
       "destination": "/fornecedor/index.html"
+    },
+    {
+      "source": "/obrigado",
+      "destination": "/obrigado.html"
     }
   ],
   "headers": [
