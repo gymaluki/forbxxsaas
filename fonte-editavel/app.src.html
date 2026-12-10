@@ -374,11 +374,18 @@ async function doLogin(email,pw){
  if(error&&/invalid login/i.test(error.message)){
   const {data:valido}=await SB.rpc('codigo_promocional_valido',{p_codigo:pw}).catch(()=>({data:false}));
   if(valido){
-   const r=await fetch('/api/acesso-promocional',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,codigo:pw})});
+   let r;
+   try{
+    r=await fetch('/api/acesso-promocional',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,codigo:pw})});
+   }catch(e){
+    return {err:'Não consegui conectar ao servidor para liberar seu acesso. Verifique sua internet e tente de novo.'};
+   }
    const j=await r.json().catch(()=>({}));
    if(r.ok&&j.ok){
     const tentativa=await SB.auth.signInWithPassword({email,password:pw});
     data=tentativa.data;error=tentativa.error;
+   }else if(j.erro){
+    return {err:j.erro};
    }
   }
  }
