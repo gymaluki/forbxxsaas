@@ -55,7 +55,10 @@ export default async function handler(req, res) {
     method: "POST",
     body: JSON.stringify({ email, password: codigo, email_confirm: true }),
   });
-  if (!criado.ok) return responder(res, 502, { ok: false, erro: "Não foi possível criar o login." });
+  if (!criado.ok) {
+    const msg = criado.dados?.msg || criado.dados?.message || criado.dados?.error_description;
+    return responder(res, 502, { ok: false, erro: msg ? `Não foi possível criar o login: ${msg}` : "Não foi possível criar o login." });
+  }
 
   const ativ = await rpc("ativar_codigo_promocional_para", { p_codigo: codigo, p_user_id: criado.dados.id });
   if (!ativ.ok || !ativ.dados?.ok) {
