@@ -374,10 +374,11 @@ async function doLogin(email,pw){
  if(error&&/invalid login/i.test(error.message)){
   const {data:valido}=await SB.rpc('codigo_promocional_valido',{p_codigo:pw}).catch(()=>({data:false}));
   if(valido){
-   const su=await SB.auth.signUp({email,password:pw});
-   if(!su.error&&su.data.session){
-    const {data:ativ}=await SB.rpc('ativar_codigo_promocional',{p_codigo:pw}).catch(()=>({data:null}));
-    if(ativ&&ativ.ok){data=su.data;error=null}else await SB.auth.signOut();
+   const r=await fetch('/api/acesso-promocional',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,codigo:pw})});
+   const j=await r.json().catch(()=>({}));
+   if(r.ok&&j.ok){
+    const tentativa=await SB.auth.signInWithPassword({email,password:pw});
+    data=tentativa.data;error=tentativa.error;
    }
   }
  }
