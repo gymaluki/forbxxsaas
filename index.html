@@ -384,6 +384,7 @@ async function doSignup(email,pw){
  const {data,error}=await SB.auth.signUp({email,password:pw});
  if(error)return {err:authErr(error.message)};
  if(!data.session)return {msg:'Conta criada. Abra o link que enviamos para '+email+' e depois entre.'};
+ await SB.rpc('ativar_codigo_promocional',{p_codigo:pw}).catch(()=>{});
  return roleOf(data.user.id);
 }
 function enter(r,email){
