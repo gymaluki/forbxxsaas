@@ -370,7 +370,17 @@ async function roleOf(uid){
 const authErr=m=>/invalid login/i.test(m)?'E-mail ou senha incorretos.':/not confirmed/i.test(m)?'Confirme seu e-mail pelo link que enviamos antes de entrar.':/already registered/i.test(m)?'Já existe uma conta com este e-mail. Entre com ela.':'Não foi possível continuar: '+m;
 async function doLogin(email,pw){
  if(!SB)return {role:'seller',nome:null};
- const {data,error}=await SB.auth.signInWithPassword({email,password:pw});
+ let {data,error}=await SB.auth.signInWithPassword({email,password:pw});
+ if(error&&/invalid login/i.test(error.message)){
+  const {data:valido}=await SB.rpc('codigo_promocional_valido',{p_codigo:pw}).catch(()=>({data:false}));
+  if(valido){
+   const su=await SB.auth.signUp({email,password:pw});
+   if(!su.error&&su.data.session){
+    const {data:ativ}=await SB.rpc('ativar_codigo_promocional',{p_codigo:pw}).catch(()=>({data:null}));
+    if(ativ&&ativ.ok){data=su.data;error=null}else await SB.auth.signOut();
+   }
+  }
+ }
  if(error)return {err:authErr(error.message)};
  const r=await roleOf(data.user.id);
  if(r.role==='seller'&&(!r.expira||new Date(r.expira)<new Date())){
@@ -384,7 +394,6 @@ async function doSignup(email,pw){
  const {data,error}=await SB.auth.signUp({email,password:pw});
  if(error)return {err:authErr(error.message)};
  if(!data.session)return {msg:'Conta criada. Abra o link que enviamos para '+email+' e depois entre.'};
- await SB.rpc('ativar_codigo_promocional',{p_codigo:pw}).catch(()=>{});
  return roleOf(data.user.id);
 }
 function enter(r,email){
