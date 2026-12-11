@@ -102,8 +102,9 @@ export default async function handler(req, res) {
     // Kit: todos os produtos precisam estar disponíveis na quantidade do kit.
     // O anúncio sai com quantos kits completos dá para montar.
     let componentes = null;
-    if (Array.isArray(anuncio.kit_itens) && anuncio.kit_itens.length) {
-      const itens = anuncio.kit_itens.map((k) => ({ id: Number(k.product_id), qty: Math.min(10, Math.max(1, Number(k.qty) || 1)) }));
+    const kitItens = Array.isArray(anuncio.kit_itens) && anuncio.kit_itens.length ? anuncio.kit_itens : anuncio.atributos?._kit;
+    if (Array.isArray(kitItens) && kitItens.length) {
+      const itens = kitItens.map((k) => ({ id: Number(k.product_id), qty: Math.min(10, Math.max(1, Number(k.qty) || 1)) }));
       if (itens.length < 2 || itens.length > 6 || itens.some((k) => !Number.isInteger(k.id))) return falhar(422, "O kit precisa ter de 2 a 6 produtos.");
       const linhas = (await db(`supplier_products?id=in.(${itens.map((k) => k.id).join(",")})&select=id,name,stock,active,indisponivel_no_fornecedor,peso_g,altura_cm,largura_cm,comprimento_cm`)) || [];
       componentes = itens.map((k) => ({ ...linhas.find((l) => l.id === k.id), qty: k.qty }));

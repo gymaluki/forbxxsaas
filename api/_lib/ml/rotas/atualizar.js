@@ -38,7 +38,7 @@ export default async function handler(req, res) {
   // Preço abaixo do custo não passa (mesma regra da tela).
   if (preco != null) {
     // Kit: o custo é a soma dos produtos, na quantidade de cada um.
-    const kit = Array.isArray(anuncio.kit_itens) && anuncio.kit_itens.length ? anuncio.kit_itens : null;
+    const kit = Array.isArray(anuncio.kit_itens) && anuncio.kit_itens.length ? anuncio.kit_itens : Array.isArray(anuncio.atributos?._kit) && anuncio.atributos._kit.length ? anuncio.atributos._kit : null;
     let custo = null;
     if (kit) {
       const linhas = (await db(`supplier_products?id=in.(${kit.map((k) => Number(k.product_id)).filter(Number.isInteger).join(",")})&select=id,cost`)) || [];
