@@ -37,8 +37,17 @@ export default async function handler(req, res) {
 
   // Preço abaixo do custo não passa (mesma regra da tela).
   if (preco != null) {
-    const produto = await umaLinha(`supplier_products?id=eq.${anuncio.product_id}&select=cost`);
-    if (produto && preco <= Number(produto.cost)) return responder(res, 400, { erro: "Esse preço não cobre nem o custo do produto." });
+    // Kit: o custo é a soma dos produtos, na quantidade de cada um.
+    const kit = Array.isArray(anuncio.kit_itens) && anuncio.kit_itens.length ? anuncio.kit_itens : null;
+    let custo = null;
+    if (kit) {
+      const linhas = (await db(`supplier_products?id=in.(${kit.map((k) => Number(k.product_id)).filter(Number.isInteger).join(",")})&select=id,cost`)) || [];
+      custo = kit.reduce((a, k) => a + Number(linhas.find((l) => l.id === Number(k.product_id))?.cost || 0) * Math.max(1, Number(k.qty) || 1), 0);
+    } else {
+      const produto = await umaLinha(`supplier_products?id=eq.${anuncio.product_id}&select=cost`);
+      custo = produto ? Number(produto.cost) : null;
+    }
+    if (custo != null && preco <= custo) return responder(res, 400, { erro: "Esse preço não cobre nem o custo do produto." });
   }
 
   const conta = anuncio.account_id ? await umaLinha(`marketplace_accounts?id=eq.${anuncio.account_id}&user_id=eq.${usuario.id}&select=id`) : null;
