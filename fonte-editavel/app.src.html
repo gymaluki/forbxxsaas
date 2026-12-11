@@ -323,6 +323,23 @@ tr:hover>td{background:rgba(255,255,255,.02)}
 .light .empty>svg{background:rgba(10,15,25,.04)}
 .light tr:hover>td{background:rgba(10,15,25,.03)}
 .light .chip:not(.on):not(:disabled):hover{border-color:rgba(10,15,25,.35)}
+/* kits e gerador */
+.kitinfo{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:12px;margin-bottom:16px;background:rgba(242,219,65,.07);border:1px solid rgba(242,219,65,.28);color:#e9e3b8;line-height:1.45}
+.pcard.nokit{border-color:rgba(242,219,65,.7);box-shadow:0 0 0 1px rgba(242,219,65,.45)}
+.kitbar{position:sticky;bottom:16px;margin:20px 72px 0 0;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 14px;border-radius:16px;background:rgba(16,20,28,.96);border:1px solid rgba(242,219,65,.35);box-shadow:0 18px 40px rgba(0,0,0,.45);backdrop-filter:blur(10px);z-index:15}
+.kitths{display:flex;gap:6px;flex:1;min-width:120px}.kitths img{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#fff}
+.kitbar-t{display:grid;gap:2px}.kitbar-t span{color:var(--mut);font-size:12.5px}
+.kitlist{display:grid;gap:10px}
+.kitrow{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:12px;position:relative}
+.kitrow img{width:52px;height:52px;border-radius:10px;object-fit:cover;background:#fff;flex:none}
+.kitnm{flex:1;min-width:0;display:grid;gap:3px}.kitnm b{font-size:13.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kitnm span{color:var(--mut);font-size:12px}
+.kitqtd{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}.kitqtd button{width:32px;height:32px;border:0;background:rgba(255,255,255,.04);cursor:pointer;font-size:16px}.kitqtd button:disabled{opacity:.35;cursor:default}.kitqtd span{min-width:30px;text-align:center;font-weight:700}
+.kitrm{position:static;opacity:1;flex:none}.kitrm:disabled{opacity:.25;cursor:default}
+.kitpe{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:12px;color:var(--mut);font-size:13px}.kitpe b{color:#fff}
+.gabtn{margin-top:8px;background:rgba(242,219,65,.08);border:1px solid rgba(242,219,65,.3);color:var(--g2);border-radius:999px;padding:6px 12px;font-weight:600;font-size:12.5px;cursor:pointer;transition:background .15s}
+.gabtn:hover{background:rgba(242,219,65,.16)}
+.light .kitbar{background:rgba(255,255,255,.96)}.light .kitnm b,.light .kitpe b{color:#10141c}.light .kitinfo{color:#5c4d00}.light .gabtn{color:#8a7400}
+@media(max-width:640px){.kitbar{margin-right:0}}
 /* menu lateral: logo + recolher para só ícones */
 #side{overflow-x:hidden}
 #side .logo{height:46px;padding:0 8px;margin-bottom:16px}
@@ -374,7 +391,7 @@ const D={cart:'M6 6h15l-1.5 9h-12z M6 6L5 3H2 M9 20.5a.5.5 0 100 .01 M18 20.5a.5
 const CATALOG=[];
 const prod=id=>CATALOG.find(p=>p.id===id);
 // Produto que saiu do catálogo (sem estoque, indisponível) some para o vendedor, mas o pedido continua.
-const nomeDoPedido=o=>(prod(o.pid)||{}).name||o.name||'Produto';
+const nomeDoPedido=o=>o.kit||(prod(o.pid)||{}).name||o.name||'Produto';
 const price30=c=>Math.ceil(c*1.3)-0.1;
 const NAMES=['Carlos M.','Fernanda S.','João P.','Mariana L.','Rafael T.','Beatriz A.','Lucas G.','Camila R.','Diego F.','Aline V.','Pedro H.','Juliana C.'];
 const CH=['Mercado Livre','Shopee','Mercado Livre','Shopee','Magalu'];
@@ -387,7 +404,7 @@ const S={
  chans:[{k:'Mercado Livre',on:false,acc:''},{k:'Shopee',on:false,acc:''},{k:'Magalu',on:false,acc:''},{k:'Bling',on:false,acc:''}],
  ads:[],
  target:30,
- promos:[],
+ promos:[],kitModo:false,kitSel:[],
  orders:[],oTab:'pagar',fq:'',email:'',profile:{nome:null,loja:'',wpp:'',dev:''},pw:{a:'',b:''},cats:[],dce:true,light:false,aff:false,navC:false,
  tickets:[],
  tk:null,
@@ -541,7 +558,7 @@ const ST_UI=Object.fromEntries(Object.entries(ST_DB).map(([k,v])=>[v,k]));
 async function loadOrders(){
  if(!SB)return;
  const {data,error}=await SB.from('orders')
-  .select('id,created_at,product_id,qty,buyer_name,total,cost,marketplace_fee,shipping_cost,profit,status,tracking_code,external_shipment_id,ml_substatus,ml_liberacao_em,ml_order_status,pago_em,recebimento_confirmado_em,comprovante_path,taxa_embalagem,marketplace,listing_id,ml_logistic_type,remetente_barrado_em,remetente_liberado_em,remetente_origem,supplier_products(name,sku),profiles(nome,loja,wpp),dce_emitida_em,dce_emitida_pelo_sistema')
+  .select('id,created_at,product_id,qty,buyer_name,total,cost,marketplace_fee,shipping_cost,profit,status,tracking_code,external_shipment_id,ml_substatus,ml_liberacao_em,ml_order_status,pago_em,recebimento_confirmado_em,comprovante_path,taxa_embalagem,marketplace,listing_id,ml_logistic_type,remetente_barrado_em,remetente_liberado_em,remetente_origem,supplier_products(name,sku),profiles(nome,loja,wpp),dce_emitida_em,dce_emitida_pelo_sistema,kit_descricao')
   .order('created_at',{ascending:false}).limit(500);
  if(error){toast('Não foi possível carregar os pedidos');return}
  const hoje=new Date();hoje.setHours(0,0,0,0);
@@ -549,7 +566,7 @@ async function loadOrders(){
   return {db:true,id:r.id,off:Math.round((hoje-dd)/864e5),date:d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}),
    pid:r.product_id,qty:r.qty,ch:r.marketplace==='mercado_livre'?'Mercado Livre':r.marketplace,buyer:r.buyer_name||'',st:ST_DB[r.status]||r.status,
    val:+r.total,cost:+r.cost,fee:+r.marketplace_fee,ship:+r.shipping_cost,profit:+r.profit,track:r.tracking_code||'',ship_id:r.external_shipment_id,sub:r.ml_substatus||'',lib:r.ml_liberacao_em||'',pago:r.pago_em||'',conf:r.recebimento_confirmado_em||'',comp:r.comprovante_path||'',taxa:+r.taxa_embalagem||0,mlCanc:r.ml_order_status==='cancelled',flex:r.ml_logistic_type==='self_service',remBar:r.remetente_barrado_em&&!r.remetente_liberado_em&&!['despachado','entregue','cancelado','devolvido'].includes(r.status)?(r.remetente_origem||'outra cidade'):'',
-   semAnuncio:!r.listing_id,dce:r.dce_emitida_em||'',dceSis:!!r.dce_emitida_pelo_sistema,name:r.supplier_products?.name||'Produto fora do catálogo',sku:r.supplier_products?.sku||'',
+   semAnuncio:!r.listing_id,kit:r.kit_descricao||'',dce:r.dce_emitida_em||'',dceSis:!!r.dce_emitida_pelo_sistema,name:r.supplier_products?.name||'Produto fora do catálogo',sku:r.supplier_products?.sku||'',
    loja:r.profiles?.loja||r.profiles?.nome||'',wpp:r.profiles?.wpp||''}});
  S.orders=rows;SUP.orders=rows;
  if(S.logged&&['pedidos','dashboard','financeiro'].includes(S.screen))render();
@@ -1168,7 +1185,124 @@ TX.frete=(p,op)=>{const r=op.envioRef;const mesma=r&&(op.rapido&&p<TX.GRATIS?r.p
 TX.venda=(preco,custo,op)=>{const p=+preco||0,c=+custo||0;const com=p*(op.taxaPct!=null?op.taxaPct:TX.comissaoEst(p,op.tipo));const fr=TX.frete(p,op);const imp=p*((+op.imposto||0)/100);const luc=p-c-com-fr-imp;return {preco:p,custo:c,com,fr,imp,luc,pct:p>0?luc/p:0,gratis:p>=TX.GRATIS}};
 TX.precoParaMargem=(custo,m,op)=>{const c=+custo||0;if(m>=80)return null;const teto=Math.max(100,c*10+300);for(let ct=Math.max(100,Math.round(c*100));ct<=teto*100;ct++){const p=ct/100;const v=TX.venda(p,c,Object.assign({},op,{envioRef:op.envioRef}));if(v.luc>0&&v.pct*100>=m)return p}return null};
 TX.degrau79=(preco,custo,op)=>{if(preco<TX.GRATIS||preco>100)return null;const agora=TX.venda(preco,custo,op);const sug=TX.venda(78.9,custo,Object.assign({},op,{rapido:false}));return sug.luc>=agora.luc?{preco:78.9,agora:agora.luc,sug:sug.luc}:null};
-const AN={pid:0,listingId:null,modo:'novo',volta:'catalogo',tipo:'classico',motor:'lucro',lucro:30,preco:0,titulo:'',fotos:[],desc:'',enviando:0,faltando:[],atributos:{},atv:{},erro:'',busy:false,feito:null,status:''};
+/* ---------- GERADOR DE TÍTULO E DESCRIÇÃO (local: sem API, sem crédito) ----------
+   Limpa o nome que vem do fornecedor, reaproveita as palavras do próprio produto
+   e combina com bancos de frases por segmento. Cada clique traz outra versão.
+   Regras do Mercado Livre respeitadas: sem palavras de promoção, sem tudo em
+   maiúsculas, sem símbolos para chamar atenção, sem contato/link na descrição
+   e sem inventar característica que o produto não tem. */
+const GA={n:0,d:0};
+const GA_PEQ=new Set(['de','da','do','das','dos','e','com','para','em','a','o','as','os','por','sem','na','no','nas','nos','c/','p/','ou','ao','pra','pro','pras','pros','à','às']);
+const GA_FORA=/\b(promo[çc][ãa]o|ofertas?|frete gr[áa]tis|barat[oa]s?|menor pre[çc]o|melhor pre[çc]o|descontos?|liquida[çc][ãa]o|imperd[íi]vel|envio imediato|pronta entrega|lan[çc]amento|r[ée]plica|similar|igual|premium|qualidade|top|original)\b/gi;
+const GA_ERROS={ios:'iOS',wifi:'Wi-Fi',rapido:'Rápido',bluetoothe:'Bluetooth',microfribra:'Microfibra',prémium:'Premium',recarregavel:'Recarregável',eletrica:'Elétrica',eletrico:'Elétrico',portatil:'Portátil',magnetico:'Magnético'};
+const GA_SEG=[
+ ['fone',/fone|headset|headphone|earbud|\btws\b/i],
+ ['bebe',/beb[eê]|m[ãa]e &|materno|enxoval/i],
+ ['brinquedo',/brinquedo|hobbies|infantil|crian[çc]a|educativ|controle remoto|boneca/i],
+ ['pet',/\bpet\b|c[ãa]es|gatos?\b|cachorr/i],
+ ['beleza',/beleza|cabelo|chapinha|secador|maquiagem|alisadora|barbear|unha|necessaire/i],
+ ['saude',/sa[úu]de|massage|postura|fisioterapia|ergon[ôo]m|lombar/i],
+ ['auto',/ve[íi]c|carro|\bmoto\b|automotiv|guid[ãa]o/i],
+ ['camping',/camping|lanterna|pesca|ca[çc]a|churras|barraca|t[áa]tica/i],
+ ['ferramenta',/ferrament|alicate|chave|furadeira|parafus|broca|polimento|serra|reparo|massa/i],
+ ['casa',/utilidades|cozinha|\blar\b|casa|pia|banheiro|organiza|limpeza|panela|ralo|dobradi|decora/i],
+ ['eletronico',/eletr[ôo]nic|carregador|cabo|usb|bluetooth|smartwatch|rel[óo]gio|tablet|\bled\b|c[âa]mera|caixa de som|power ?bank|rede|hdmi/i]
+];
+const GA_USO={
+ fone:['Uso Diário','Trabalho e Estudo','Treino','Presente'],casa:['Casa e Cozinha','Uso Doméstico','Organização da Casa','Dia a Dia'],
+ ferramenta:['Uso Doméstico e Profissional','Manutenção e Reparos','Oficina','Reparos em Casa'],eletronico:['Uso Diário','Casa e Escritório','Presente','Viagem'],
+ brinquedo:['Presente Infantil','Diversão em Família','Brincadeira','Presente'],beleza:['Cuidados Pessoais','Uso Diário','Viagem','Presente'],
+ auto:['Uso Veicular','Acessório Automotivo','Carro'],camping:['Camping e Pesca','Atividades ao Ar Livre','Aventura'],saude:['Bem-Estar','Relaxamento','Uso Diário'],
+ bebe:['Bebê','Enxoval','Presente'],pet:['Pet','Higiene Pet','Cuidados Pet'],geral:['Uso Diário','Presente','Casa']};
+const GA_ABRE=[
+ 'Você está vendo: {n}.','{n} — praticidade para o seu dia a dia.','Conheça {n}, feito para quem busca funcionalidade sem complicação.',
+ '{n}: tudo o que você precisa saber está aqui embaixo.','Procurando {n}? Confira os detalhes deste produto.','{n}, novo e pronto para fazer parte da sua rotina.'];
+const GA_ABRE_KIT=[
+ 'Kit com {q} itens para você levar tudo em uma compra só: {l}.','Tudo junto em um único pedido: {l}.','Monte sua rotina de uma vez com este kit: {l}.',
+ 'Kit completo com {q} itens: {l}. Uma compra, uma entrega.','Leve em um só anúncio: {l}.'];
+const GA_BEN={
+ fone:['Um acessório que acompanha você no trabalho, nos estudos e nos momentos de lazer.','Ideal para ouvir música, assistir vídeos e atender chamadas no dia a dia.'],
+ casa:['Um item útil para deixar a rotina da casa mais prática.','Pensado para o uso do dia a dia, ajuda a manter tudo mais organizado.','Uma solução simples para tarefas comuns da casa.'],
+ ferramenta:['Uma ferramenta útil para manutenção, pequenos reparos e projetos em casa.','Boa opção para ter sempre à mão na caixa de ferramentas.'],
+ eletronico:['Um acessório útil para o dia a dia em casa, no trabalho ou em viagem.','Prático de usar e fácil de levar para onde você precisar.'],
+ brinquedo:['Uma ótima opção de presente para momentos de diversão.','Diversão garantida para brincar em casa ou em família.'],
+ beleza:['Ideal para a sua rotina de cuidados pessoais.','Prático para usar em casa ou levar em viagens.'],
+ auto:['Um acessório útil para o seu veículo no dia a dia.','Prático para quem passa bastante tempo no carro ou na moto.'],
+ camping:['Uma boa companhia para camping, pescarias e atividades ao ar livre.','Útil para ter à mão em viagens e aventuras.'],
+ saude:['Ideal para incluir na sua rotina de bem-estar.','Um aliado para momentos de descanso e relaxamento.'],
+ bebe:['Pensado para facilitar a rotina com o bebê.','Uma boa opção para o enxoval ou para presentear.'],
+ pet:['Ideal para a rotina de cuidados com o seu pet.','Facilita o dia a dia de quem tem cães ou gatos em casa.'],
+ geral:['Um item útil para o seu dia a dia.','Prático e fácil de usar.']};
+const GA_FECHA=[
+ 'Produto novo, enviado bem embalado.','Sua compra tem a proteção da Compra Garantida do Mercado Livre.','Após a confirmação do pagamento, o pedido é separado e enviado.',
+ 'Confira as fotos e as informações acima antes de finalizar a compra.','Ficou com alguma dúvida? Pergunte antes de comprar, respondemos o quanto antes.','Compre com tranquilidade: acompanhe o envio pelo próprio Mercado Livre.'];
+const GA_CABECA_DEST=['DESTAQUES','POR QUE ESCOLHER','PRINCIPAIS CARACTERÍSTICAS','SOBRE O PRODUTO'];
+const GA_CABECA_ESP=['ESPECIFICAÇÕES','FICHA TÉCNICA','INFORMAÇÕES DO PRODUTO'];
+const gaPick=(arr,k)=>arr[((k%arr.length)+arr.length)%arr.length];
+function gaSeg(nome,cat){const t=(cat||'')+' '+(nome||'');const s=GA_SEG.find(([,re])=>re.test(t));return s?s[0]:'geral'}
+function gaLimpa(nome){
+ let s=String(nome||'').replace(/[​-‏﻿]/g,'').replace(/(\d)\s*["”]/g,'$1 Pol ').replace(/["“”'´`]/g,'').replace(/\s*[|•★☆✔✓!]+\s*/g,' ').replace(GA_FORA,' ').replace(/\s+/g,' ').trim();
+ const vistos=new Set(),out=[];
+ s.split(' ').forEach((w,i)=>{const lw=w.toLowerCase();const certo=GA_ERROS[lw];if(certo)w=certo;
+  if(!GA_PEQ.has(lw)&&!/\d/.test(w)){if(vistos.has(lw))return;vistos.add(lw)}
+  if(i&&GA_PEQ.has(lw)){out.push(lw);return}
+  if(/\d/.test(w)||(/^[A-Z0-9]{2,5}$/.test(w)))out.push(w);else out.push(w.split('-').map(x=>x.charAt(0).toUpperCase()+x.slice(1).toLowerCase()).join('-'))});
+ while(out.length&&GA_PEQ.has(out[out.length-1].toLowerCase()))out.pop();
+ return out.join(' ').replace(/\s+([,.;:])/g,'$1');
+}
+function gaCorta(t,max=60){t=t.replace(/\s+/g,' ').trim();const ws=t.split(' ');while(ws.length>1&&ws.join(' ').length>max)ws.pop();while(ws.length>1&&(GA_PEQ.has(ws[ws.length-1].toLowerCase())||/^[+\-–/,&]+$/.test(ws[ws.length-1])))ws.pop();return ws.join(' ')}
+function gaNucleo(nome,n=3){const ws=gaLimpa(nome).split(' ');const r=[];for(const w of ws){r.push(w);if(r.filter(x=>!GA_PEQ.has(x.toLowerCase())).length>=n)break}while(r.length>1&&(GA_PEQ.has(r[r.length-1].toLowerCase())||/^\d+$/.test(r[r.length-1])))r.pop();return r.join(' ')}
+function gaTitulos(base){
+ const it=base.itens,seg=base.seg,usos=GA_USO[seg]||GA_USO.geral;
+ if(it.length>1){
+  const und=it.reduce((a,k)=>a+k.qty,0),n=it.length;
+  const vs=[];
+  for(const tam of [3,2,1]){
+   const ns=it.map(k=>(k.qty>1?k.qty+' ':'')+gaNucleo(k.nome,tam));
+   vs.push('Kit '+n+' em 1 '+ns.join(' + '),'Kit '+ns.join(' e '),'Combo '+ns.join(' + '),'Kit '+und+' Peças '+ns.join(' '),'Kit '+ns.join(' + ')+' '+gaPick(usos,tam));
+  }
+  // Prefere os títulos em que cabem todos os produtos; cortado só se nenhum couber.
+  const cabem=vs.filter(v=>v.length<=60);
+  return [...new Set((cabem.length?cabem:vs).map(v=>gaCorta(v)).filter(v=>v.length>=10))];
+ }
+ const limpo=gaLimpa(it[0].nome);
+ const vs=[limpo];
+ usos.forEach(u=>{if((limpo+' '+u).length<=60)vs.push(limpo+' '+u)});
+ vs.push(gaNucleo(limpo,4)+' '+gaPick(usos,1),gaNucleo(limpo,6));
+ return [...new Set(vs.map(v=>gaCorta(v.replace(/\s+/g,' ').trim())).filter(v=>v.length>=10))];
+}
+function gaTitulo(base,atual){const vs=gaTitulos(base);if(!vs.length)return atual||'';for(let i=0;i<vs.length;i++){const v=vs[(GA.n++)%vs.length];if(v!==atual)return v}return vs[0]}
+function gaFrases(txt){
+ const ok=l=>l&&!/https?:|www\.|@|\b(whats|zap|instagram|telefone|ligue)\b|\d{4,}[-\s]?\d{4}/i.test(l);
+ const linhas=textoPuro(txt).split(/\n+/).map(l=>l.replace(/^[\s•\-–*·>]+|[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').replace(GA_FORA,'').replace(/\s+/g,' ').trim()).filter(ok);
+ const esp=[],dest=[];
+ linhas.forEach(l=>{if(/^[^:]{2,40}:\s*\S/.test(l)&&l.length<=120){if(esp.length<14)esp.push(l)}
+  else l.split(/(?<=[.!?])\s+/).forEach(f=>{f=f.trim();if(f.length>=25&&f.length<=200&&dest.length<6&&!dest.includes(f))dest.push(f.replace(/[!]+$/,'.'))})});
+ return {esp,dest};
+}
+function gaDescricao(base){
+ const k=GA.d++,seg=base.seg,it=base.itens,kit=it.length>1;
+ const nomes=it.map(x=>gaLimpa(x.nome));
+ const q=it.reduce((a,x)=>a+x.qty,0);
+ const lista=it.map((x,i)=>(x.qty>1?x.qty+'x ':'')+gaNucleo(x.nome,3)).join(', ');
+ const blocos=[];
+ blocos.push(kit?gaPick(GA_ABRE_KIT,k).replace('{q}',q).replace('{l}',lista):gaPick(GA_ABRE,k).replace('{n}',nomes[0]));
+ blocos.push(gaPick(GA_BEN[seg]||GA_BEN.geral,k+1));
+ if(kit){
+  blocos.push('O QUE VEM NO KIT\n'+it.map((x,i)=>'• '+x.qty+'x '+nomes[i]).join('\n'));
+  it.forEach((x,i)=>{const f=gaFrases(x.desc);const linhas=[...f.dest.slice(0,3),...f.esp.slice(0,6)];if(linhas.length)blocos.push(nomes[i].toUpperCase()+'\n'+linhas.map(l=>'• '+l).join('\n'))});
+ }else{
+  const f=gaFrases(it[0].desc);
+  if(f.dest.length)blocos.push(gaPick(GA_CABECA_DEST,k)+'\n'+f.dest.map(l=>'• '+l).join('\n'));
+  if(f.esp.length)blocos.push(gaPick(GA_CABECA_ESP,k)+'\n'+f.esp.map(l=>'• '+l).join('\n'));
+  blocos.push('O QUE VEM NA EMBALAGEM\n• 1x '+nomes[0]);
+ }
+ const fecha=[0,1,2].map(i=>gaPick(GA_FECHA,k+i*2));
+ blocos.push([...new Set(fecha)].join('\n'));
+ return blocos.join('\n\n').slice(0,50000);
+}
+
+const AN={kit:null,base:null,pid:0,listingId:null,modo:'novo',volta:'catalogo',tipo:'classico',motor:'lucro',lucro:30,preco:0,titulo:'',fotos:[],desc:'',enviando:0,faltando:[],atributos:{},atv:{},erro:'',busy:false,feito:null,status:''};
 const textoPuro=t=>String(t||'').replace(/<br\s*\/?>/gi,'\n').replace(/<\/p>/gi,'\n').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/[^\S\n]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim();
 const IMPOSTO_CHAVE='forboox_imposto_pct';
 function anImpostoSalvo(){try{const v=parseFloat(localStorage.getItem(IMPOSTO_CHAVE));return v>=0&&v<=50?v:4}catch(e){return 4}}
@@ -1180,10 +1314,17 @@ function anOp(preco){
  return {tipo:AN.tipo,pesoG:AN.pesoG,rapido:rap,imposto:AN.imposto,taxaPct:t&&v!=null&&t.preco>0?v/t.preco:undefined,
   envioRef:e?{preco:e.preco,valor:rap&&e.rapido!=null?e.rapido:e.custo}:undefined};
 }
+/* Custo do anúncio: o do produto, ou a soma dos produtos do kit. */
+function anCusto(){
+ if(AN.kit){if(AN.kit.some(k=>!prod(k.pid)))return null;return Math.round(AN.kit.reduce((a,k)=>a+prod(k.pid).cost*k.qty,0)*100)/100}
+ const p=prod(AN.pid);return p?p.cost:null;
+}
+/* Quantos kits completos o estoque do fornecedor monta agora. */
+const anKitsPossiveis=()=>AN.kit?Math.min(...AN.kit.map(k=>Math.floor(((prod(k.pid)||{}).stock||0)/k.qty))):0;
 function anCalc(){
- const p=prod(AN.pid);if(!p)return null;
- if(AN.motor==='lucro'){const op=anOp(0);op.rapido=AN.rapido;AN.preco=TX.precoParaMargem(p.cost,AN.lucro,op)||0}
- const c=TX.venda(AN.preco,p.cost,anOp(AN.preco));c.exataTaxa=c.preco>0&&anOp(c.preco).taxaPct!=null;const e=AN.envio;c.exatoEnvio=!!(e&&e.tipo===AN.tipo&&anOp(c.preco).envioRef&&TX.frete(c.preco,anOp(c.preco))===anOp(c.preco).envioRef.valor);
+ const custo=anCusto();if(custo==null)return null;
+ if(AN.motor==='lucro'){const op=anOp(0);op.rapido=AN.rapido;AN.preco=TX.precoParaMargem(custo,AN.lucro,op)||0}
+ const c=TX.venda(AN.preco,custo,anOp(AN.preco));c.exataTaxa=c.preco>0&&anOp(c.preco).taxaPct!=null;const e=AN.envio;c.exatoEnvio=!!(e&&e.tipo===AN.tipo&&anOp(c.preco).envioRef&&TX.frete(c.preco,anOp(c.preco))===anOp(c.preco).envioRef.valor);
  return c;
 }
 /* Pergunta ao ML a taxa e o envio exatos deste preço (espera parar de digitar). */
@@ -1201,7 +1342,7 @@ function anPerguntarExato(){
   try{const r=await api('/api/ml/taxas',{preco,product_id:pid,tipo});if(AN.pid!==pid)return;
    let mudou=false;
    if(r.taxas&&(r.taxas.classico!=null||r.taxas.premium!=null)){AN.taxas={preco,classico:r.taxas.classico,premium:r.taxas.premium};mudou=true}
-   if(r.envio){AN.envio={preco,tipo,custo:r.envio.custo,rapido:r.envio.rapido};mudou=true}
+   if(r.envio&&!AN.kit){AN.envio={preco,tipo,custo:r.envio.custo,rapido:r.envio.rapido};mudou=true}
    if(mudou&&S.screen==='preparar')anDesenha();
   }catch(e){}
  },450);
@@ -1327,19 +1468,48 @@ async function anPublicarComTela(id){
  if(erro){anTelaAndando(Math.min(pct,99),true);await new Promise(r=>setTimeout(r,900));closeModal();throw erro}
  anTelaPronto(resp);return resp;
 }
-function anInicio(){return {imposto:anImpostoSalvo(),rapido:false,taxas:null,envio:null,pesoG:null,listingId:null,modo:'novo',volta:'catalogo',tipo:'classico',motor:'lucro',lucro:30,preco:0,titulo:'',fotos:[],desc:'',enviando:0,faltando:[],atributos:{},atv:{},erro:'',busy:false,feito:null,status:''}}
+function anInicio(){return {kit:null,base:null,imposto:anImpostoSalvo(),rapido:false,taxas:null,envio:null,pesoG:null,listingId:null,modo:'novo',volta:'catalogo',tipo:'classico',motor:'lucro',lucro:30,preco:0,titulo:'',fotos:[],desc:'',enviando:0,faltando:[],atributos:{},atv:{},erro:'',busy:false,feito:null,status:''}}
 async function anAbrir(pid){
  const p=prod(pid);if(!p)return;
  toast('Preparando o anúncio…');
  const d=await anDetalhes(pid);
- Object.assign(AN,anInicio(),{pid,titulo:p.name.replace(/\s+/g,' ').trim().slice(0,60),fotos:d.fotos.length?d.fotos:(p.img?[p.img]:[]),desc:d.desc,pesoG:d.pesoG});
+ Object.assign(AN,anInicio(),{pid,titulo:gaCorta(gaLimpa(p.name))||p.name.slice(0,60),fotos:d.fotos.length?d.fotos:(p.img?[p.img]:[]),desc:d.desc,pesoG:d.pesoG,
+  base:{seg:gaSeg(p.name,p.cat),itens:[{nome:p.name,qty:1,desc:d.desc}]}});
  S.screen='preparar';render();scrollTo(0,0);carregaContaML();
+}
+/* Abre a tela de anúncio para um kit (2 a 6 produtos do catálogo, 1 de cada). */
+async function anAbrirKit(pids){
+ const ps=pids.map(prod).filter(Boolean);if(ps.length<2)return toast('Escolha pelo menos 2 produtos');
+ toast('Montando o kit…');
+ const ds=await Promise.all(ps.map(p=>anDetalhes(p.id)));
+ const fotos=[];for(let r=0;fotos.length<10&&r<4;r++)ds.forEach((d,i)=>{const f=(d.fotos.length?d.fotos:[ps[i].img])[r];if(f&&fotos.length<10&&!fotos.includes(f))fotos.push(f)});
+ const base={seg:gaSeg(ps[0].name,ps[0].cat),itens:ps.map((p,i)=>({nome:p.name,qty:1,desc:ds[i].desc}))};
+ Object.assign(AN,anInicio(),{kit:ps.map(p=>({pid:p.id,qty:1})),pid:ps[0].id,base,fotos,titulo:gaTitulos(base)[0]||'Kit',desc:gaDescricao(base)});
+ // Medidas da caixa do kit: o vendedor confirma (sugestão: maior lado e soma dos pesos).
+ const {data:md}=await SB.from('supplier_products').select('id,altura_cm,largura_cm,comprimento_cm,peso_g').in('id',ps.map(p=>p.id));
+ const v=c=>(md||[]).map(r=>+r[c]).filter(x=>x>0);
+ const sug={altura_cm:Math.max(0,...v('altura_cm')),largura_cm:Math.max(0,...v('largura_cm')),comprimento_cm:Math.max(0,...v('comprimento_cm')),peso_g:v('peso_g').length===ps.length?v('peso_g').reduce((a,b)=>a+b,0):0};
+ anFaltou([['SELLER_PACKAGE_HEIGHT','Altura da caixa do kit','cm','altura_cm'],['SELLER_PACKAGE_WIDTH','Largura da caixa do kit','cm','largura_cm'],['SELLER_PACKAGE_LENGTH','Comprimento da caixa do kit','cm','comprimento_cm'],['SELLER_PACKAGE_WEIGHT','Peso do kit embalado','g','peso_g']]
+  .map(([id,nome,un,c])=>({id,nome,tipo:'number_unit',unidades:[un],...(sug[c]>0?{sugestao:String(Math.round(sug[c]))}:{})})));
+ S.kitModo=false;S.kitSel=[];S.screen='preparar';render();scrollTo(0,0);carregaContaML();
+}
+function anKitDesenha(){
+ const el=$('#anKit');if(!el||!AN.kit)return;
+ const pub=AN.modo==='publicado';
+ el.innerHTML=`<div class="ppsec-h"><span class="ppnum">${pico('caixa','#17120a',16)}</span><div><h3>Produtos do kit</h3><p>${pub?'A composição não muda depois de publicado: o fornecedor separa exatamente isto.':'Quantas unidades de cada produto vão em cada kit vendido.'}</p></div><div class="ppdir"><span class="pill">${AN.kit.length} produtos</span></div></div>
+ <div class="kitlist">${AN.kit.map((k,i)=>{const p=prod(k.pid);return `<div class="kitrow"><img src="${esc(p.img)}" alt=""><div class="kitnm"><b>${esc(p.name)}</b><span>Custo ${brl(p.cost)} · ${p.stock} em estoque</span></div>
+  ${pub?`<span class="pill">${k.qty}x</span>`:`<div class="kitqtd"><button data-a="kitQtd" data-i="${i}" data-v="-1" ${k.qty<=1?'disabled':''} aria-label="Menos">−</button><span>${k.qty}</span><button data-a="kitQtd" data-i="${i}" data-v="1" ${k.qty>=10?'disabled':''} aria-label="Mais">+</button></div>
+  <button class="pptira kitrm" data-a="kitRm" data-i="${i}" ${AN.kit.length<=2?'disabled':''} aria-label="Tirar do kit">${pico('x','#fff',14)}</button>`}</div>`}).join('')}</div>
+ <div class="kitpe"><span>Custo do kit <b>${brl(anCusto()||0)}</b></span><span>Dá para montar <b>${anKitsPossiveis()}</b> kit${anKitsPossiveis()===1?'':'s'} com o estoque de hoje</span>${!pub&&AN.kit.length<6?'<button class="lnk" data-a="kitMais">+ Trocar ou adicionar produtos</button>':''}</div>`;
 }
 /* Abre um anúncio que já existe: rascunho/recusado (edita e publica) ou publicado (edita no ML). */
 async function anEditar(id,faltando,erro){
  const a=(S.dbAds||[]).find(x=>x.id===+id);if(!a)return;const p=prod(a.product_id);if(!p)return toast('Este produto saiu do catálogo');
  const d=await anDetalhes(a.product_id);
- Object.assign(AN,anInicio(),{pid:a.product_id,listingId:a.id,volta:'anuncios',status:a.status,modo:['publicado','pausado'].includes(a.status)?'publicado':'rascunho',tipo:a.listing_type||'classico',motor:'preco',preco:+a.price,titulo:a.title,
+ const kit=Array.isArray(a.kit_itens)&&a.kit_itens.length?a.kit_itens.map(k=>({pid:+k.product_id,qty:Math.max(1,+k.qty||1)})):null;
+ if(kit&&kit.some(k=>!prod(k.pid)))return toast('Um produto deste kit saiu do catálogo');
+ const descs=kit?await Promise.all(kit.map(k=>k.pid===a.product_id?d:anDetalhes(k.pid))):[d];
+ Object.assign(AN,anInicio(),{kit,base:{seg:gaSeg(p.name,p.cat),itens:(kit||[{pid:a.product_id,qty:1}]).map((k,i)=>({nome:prod(k.pid).name,qty:k.qty,desc:descs[i].desc}))},pid:a.product_id,listingId:a.id,volta:'anuncios',status:a.status,modo:['publicado','pausado'].includes(a.status)?'publicado':'rascunho',tipo:a.listing_type||'classico',motor:'preco',preco:+a.price,titulo:a.title,
   fotos:a.images&&a.images.length?a.images.slice(0,10):(d.fotos.length?d.fotos:(p.img?[p.img]:[])),desc:a.description!=null?a.description:d.desc,atributos:a.atributos||{},pesoG:d.pesoG,rapido:!!a.frete_rapido,erro:erro||(a.status==='erro'?a.last_error||'':'')});
  if(faltando)anFaltou(faltando);
  S.screen='preparar';render();scrollTo(0,0);
@@ -1349,16 +1519,17 @@ function anFaltou(lista){
  AN.faltando.forEach(f=>{if(AN.atv[f.id])return;const ja=String(AN.atributos[f.id]||'');const n=parseFloat(ja.replace(',','.'));
   AN.atv[f.id]={n:n>0?String(n):(f.sugestao||''),u:(ja.split(' ')[1])||f.unidades[0]||'',t:isNaN(n)?ja:''}});
 }
-function anPos(){anFotos();anAttr();anDesenha()}
+function anPos(){anKitDesenha();anFotos();anAttr();anDesenha()}
 async function anGravar(c){
- const row={title:AN.titulo.trim(),price:c.preco,listing_type:AN.tipo,images:AN.fotos.slice(0,10),description:AN.desc.trim(),atributos:anAtributos(),frete_rapido:!!(AN.rapido&&c.preco<TX.GRATIS),updated_at:new Date().toISOString()};
+ const row={kit_itens:AN.kit?AN.kit.map(k=>({product_id:k.pid,qty:k.qty})):null,title:AN.titulo.trim(),price:c.preco,listing_type:AN.tipo,images:AN.fotos.slice(0,10),description:AN.desc.trim(),atributos:anAtributos(),frete_rapido:!!(AN.rapido&&c.preco<TX.GRATIS),updated_at:new Date().toISOString()};
  if(AN.listingId){
+  if(AN.kit)row.product_id=AN.kit[0].pid;
   const up=await SB.from('listings').update(row).eq('id',AN.listingId).select('id');
   if(up.error||!up.data||!up.data.length)throw new Error('Não foi possível salvar o anúncio');
   return AN.listingId;
  }
  const {data:u}=await SB.auth.getUser();
- const ins=await SB.from('listings').insert(Object.assign({user_id:u.user.id,product_id:AN.pid,marketplace:'mercado_livre'},row)).select('id').single();
+ const ins=await SB.from('listings').insert(Object.assign({user_id:u.user.id,product_id:AN.kit?AN.kit[0].pid:AN.pid,marketplace:'mercado_livre'},row)).select('id').single();
  if(ins.error)throw new Error('Não foi possível criar o anúncio');
  AN.listingId=ins.data.id;return AN.listingId;
 }
@@ -1372,12 +1543,12 @@ async function anSalvar(publicar){
  try{
   if(AN.modo==='publicado'){
    const r=await api('/api/ml/atualizar',{listing_id:AN.listingId,price:c.preco,title:t,images:AN.fotos.slice(0,10),description:AN.desc.trim()});
-   const m=myOf(AN.pid);if(m&&r.alterados.includes('preço')){m.price=c.preco;saveMy(m)}
+   const m=!AN.kit&&myOf(AN.pid);if(m&&r.alterados.includes('preço')){m.price=c.preco;saveMy(m)}
    toast(r.alterados.length?'Atualizado no Mercado Livre: '+r.alterados.join(', '):'Nada mudou no anúncio');
    if(r.recusados.length)setTimeout(()=>toast(r.aviso||('O Mercado Livre não aceitou: '+r.recusados.join(', '))),2600);
    AN.busy=false;loadMl();S.screen='anuncios';render();return;
   }
-  let m=myOf(AN.pid);if(!m){m={pid:AN.pid,price:c.preco,active:true};S.my.push(m)}else m.price=c.preco;saveMy(m);
+  if(!AN.kit){let m=myOf(AN.pid);if(!m){m={pid:AN.pid,price:c.preco,active:true};S.my.push(m)}else m.price=c.preco;saveMy(m)}
   const id=await anGravar(c);
   if(!publicar){AN.busy=false;toast('Rascunho salvo em Meus Anúncios');loadMl();S.screen='anuncios';render();return}
   AN.erro='';
@@ -1566,18 +1737,21 @@ preparar(){
  const pub=AN.modo==='publicado';const conta=S.mlAcc.some(a=>a.status==='ativa');
  const sec=(n,ic,t,s,dentro,dir='')=>`<section class="card ppsec"><div class="ppsec-h"><span class="ppnum">${n}</span><div><h3>${t}</h3><p>${s}</p></div>${dir?`<div class="ppdir">${dir}</div>`:''}</div>${dentro}</section>`;
  return `<button class="ppvolta" data-a="anVolta">${pico('voltar','currentColor',16)} ${AN.volta==='anuncios'?'Meus Anúncios':'Catálogo'}</button>
- <div class="pphero card"><div class="pphero-img"><img src="${esc(AN.fotos[0]||p.img)}" alt=""></div><div class="pphero-txt"><span class="pptag">${pub?(AN.status==='pausado'?'Pausado no Mercado Livre':'Publicado no Mercado Livre'):'Novo anúncio · Mercado Livre'}</span><h1>${pub?'Editar anúncio':'Preparar anúncio'}</h1><p>${esc(p.name)}</p>
-  <div class="ppchips"><span>${pico('caixa','var(--mut)',14)} ${esc(p.cat)}</span><span>Custo <b>${brl(p.cost)}</b></span><span class="${p.stock>0?'okc':'badc'}">${p.stock} em estoque</span><span>MS Digital</span></div></div></div>
+ <div class="pphero card"><div class="pphero-img"><img src="${esc(AN.fotos[0]||p.img)}" alt=""></div><div class="pphero-txt"><span class="pptag">${pub?(AN.status==='pausado'?'Pausado no Mercado Livre':'Publicado no Mercado Livre'):AN.kit?'Novo kit · Mercado Livre':'Novo anúncio · Mercado Livre'}</span><h1>${pub?(AN.kit?'Editar kit':'Editar anúncio'):AN.kit?'Preparar kit':'Preparar anúncio'}</h1><p>${AN.kit?AN.kit.map(k=>esc(prod(k.pid).name)).join(' + '):esc(p.name)}</p>
+  <div class="ppchips">${AN.kit?`<span>${pico('caixa','var(--mut)',14)} Kit com ${AN.kit.length} produtos</span><span>Custo do kit <b>${brl(anCusto()||0)}</b></span><span class="${anKitsPossiveis()>0?'okc':'badc'}">${anKitsPossiveis()} kits em estoque</span>`:`<span>${pico('caixa','var(--mut)',14)} ${esc(p.cat)}</span><span>Custo <b>${brl(p.cost)}</b></span><span class="${p.stock>0?'okc':'badc'}">${p.stock} em estoque</span>`}<span>MS Digital</span></div></div></div>
  ${AN.erro?`<div class="pperro">${pico('alerta','#ff8a80',20)}<div><b>${pub?'Não foi possível salvar':'O Mercado Livre não aceitou'}</b><span>${esc(AN.erro)}</span></div></div>`:''}
  ${anContaAviso()}
  ${!conta&&!pub?`<div class="ppaviso grande">${pico('alerta','#ffbf80',18)}<span>Conecte sua conta do Mercado Livre em <a data-a="go" data-s="integ" style="text-decoration:underline;cursor:pointer">Integrações</a> para publicar. Enquanto isso, dá para salvar como rascunho.</span></div>`:''}
  <div class="prep"><div class="ppcol">
+  ${AN.kit?'<section id="anKit" class="card ppsec"></section>':''}
   <section id="anAttr" class="card ppsec ppatt" style="display:none"></section>
   ${sec(1,'foto','Fotos','A primeira é a capa, a que aparece na busca.','<div id="anFotos"></div>',`<span class="pill" id="anFotN">${AN.fotos.length} de 10</span>`)}
   ${sec(2,'texto','Título e descrição','Use as palavras que o comprador digitaria na busca.',`
    <label class="ppcampo"><span>Título <em id="anTn">${AN.titulo.length}/60</em></span><input id="anT" data-in="anT" maxlength="60" value="${esc(AN.titulo)}" placeholder="Ex.: Pincel Trincha 1 Polegada Cerdas Macias"></label>
+   ${AN.base?'<button type="button" class="gabtn" data-a="gaTitulo">✦ Gerar outro título</button>':''}
    ${pub?'<small class="ppnota">Depois da primeira venda o Mercado Livre pode travar o título.</small>':''}
    <label class="ppcampo" style="margin-top:14px"><span>Descrição <em id="anDn">${AN.desc.length.toLocaleString('pt-BR')}/50.000</em></span><textarea id="anD" data-in="anD" rows="9" maxlength="50000" placeholder="O que é o produto, medidas, material, o que vem na caixa…">${esc(AN.desc)}</textarea></label>
+   ${AN.base?'<button type="button" class="gabtn" data-a="gaDesc">✦ Gerar outra descrição</button>':''}
    <small class="ppnota">Só texto: o Mercado Livre não aceita links, telefone nem e-mail.</small>`)}
  </div><aside class="ppcol ppside"><section class="card ppsec">
   <div class="ppsec-h"><span class="ppnum">3</span><div><h3>Preço e lucro</h3><p>Escolha quanto quer ganhar.</p></div></div>
@@ -1622,8 +1796,9 @@ catalogo(){
  if(S.catState==='loading'&&!CATALOG.length)return head('Catálogo de Produtos','Carregando os produtos do fornecedor…','')+'<div class="muted">Carregando…</div>';
  if(S.catState==='erro'&&!CATALOG.length)return head('Catálogo de Produtos','Não foi possível carregar o catálogo.','<button class="btn" data-a="catReload">Tentar de novo</button>');
  const cats=['Todos',...[...new Set(CATALOG.map(p=>p.cat))].sort((a,b)=>a.localeCompare(b,'pt'))];
- return head('Catálogo de Produtos',`<span id="catCount"></span> disponíveis`,'')+
- `<div class="row" style="margin-bottom:18px;flex-wrap:wrap"><input id="catQ" data-in="catQ" placeholder="Buscar produto…" value="${esc(S.catQ)}" style="max-width:300px"><div class="chips">${cats.map(c=>`<button class="chip ${S.catCat===c?'on':''}" data-a="catcat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div></div><div id="catGrid" class="gcards"></div>`},
+ return head('Catálogo de Produtos',`<span id="catCount"></span> disponíveis`,SB?`<button class="btn ${S.kitModo?'':'ghost'}" data-a="kitModo">${pico('caixa',S.kitModo?'#17120a':'#fff',16)} ${S.kitModo?'Sair do modo kit':'Montar kit'}</button>`:'')+
+ (S.kitModo?`<div class="kitinfo">${pico('caixa','var(--g2)',18)}<span><b>Modo kit:</b> escolha de 2 a 6 produtos para vender juntos num anúncio só. O fornecedor separa e envia tudo no mesmo pacote.</span></div>`:'')+
+ `<div class="row" style="margin-bottom:18px;flex-wrap:wrap"><input id="catQ" data-in="catQ" placeholder="Buscar produto…" value="${esc(S.catQ)}" style="max-width:300px"><div class="chips">${cats.map(c=>`<button class="chip ${S.catCat===c?'on':''}" data-a="catcat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div></div><div id="catGrid" class="gcards"></div><div id="kitBar"></div>`},
 
 meus(){
  const rows=S.my.map(m=>{const p=prod(m.pid);const mg=((m.price-p.cost)/m.price*100);return `<tr><td><div class="row"><img src="${p.img}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;background:#fff"><span style="max-width:260px">${esc(p.name)}</span></div></td><td>${brl(p.cost)}</td><td><input type="number" step="0.1" min="0" value="${m.price.toFixed(2)}" data-in="price" data-p="${m.pid}" style="width:110px"></td><td><span class="pill ${mg>=20?'ok':'warn'}">${mg.toFixed(0)}%</span></td><td>${brl(m.price-p.cost)}</td><td><button class="sw ${m.active?'on':''}" data-a="toggleMy" data-p="${m.pid}" aria-label="ativo"></button></td><td><button class="btn ghost sm" data-a="rmMy" data-p="${m.pid}">Remover</button></td></tr>`}).join('');
@@ -1657,7 +1832,7 @@ integ(){
 anuncios(){
  if(SB&&S.dbAds){
   const ST={rascunho:['Rascunho','warn'],publicando:['Publicando…','warn'],publicado:['Publicado','ok'],erro:['Recusado','bad'],pausado:['Pausado','warn'],encerrado:['Encerrado','']};
-  const rows=S.dbAds.map(a=>{const p=prod(a.product_id)||{img:'',name:''};const s=a.pausado_sem_estoque_em?['Pausado: sem estoque no fornecedor','warn']:(ST[a.status]||[a.status,'']);return `<tr><td><div class="row"><img src="${esc(p.img)}" style="width:40px;height:40px;border-radius:8px;object-fit:cover;background:#fff"><span style="max-width:340px">${esc(a.title)}${a.last_error?`<br><span style="color:#ff8a80;font-size:12.5px">${esc(a.last_error)}</span>`:''}</span></div></td><td>${brl(+a.price)}</td><td><span class="pill ${s[1]}">${s[0]}</span></td><td class="row">${['rascunho','erro'].includes(a.status)?`<button class="btn sm" data-a="pubAd" data-i="${a.id}">Publicar</button>`:''}${['rascunho','erro','publicado','pausado'].includes(a.status)?`<button class="btn ghost sm" data-a="editAd" data-i="${a.id}">Editar</button>`:''}${a.permalink?`<a class="btn ghost sm" href="${esc(a.permalink)}" target="_blank" rel="noopener">Ver no ML</a>`:''}${a.external_item_id?'':`<button class="btn ghost sm" data-a="rmAd" data-i="${a.id}">Excluir</button>`}</td></tr>`}).join('');
+  const rows=S.dbAds.map(a=>{const p=prod(a.product_id)||{img:'',name:''};const s=a.pausado_sem_estoque_em?['Pausado: sem estoque no fornecedor','warn']:(ST[a.status]||[a.status,'']);return `<tr><td><div class="row"><img src="${esc(p.img)}" style="width:40px;height:40px;border-radius:8px;object-fit:cover;background:#fff"><span style="max-width:340px">${Array.isArray(a.kit_itens)&&a.kit_itens.length?`<span class="pill info" style="margin-right:6px">Kit · ${a.kit_itens.length} produtos</span>`:''}${esc(a.title)}${a.last_error?`<br><span style="color:#ff8a80;font-size:12.5px">${esc(a.last_error)}</span>`:''}</span></div></td><td>${brl(+a.price)}</td><td><span class="pill ${s[1]}">${s[0]}</span></td><td class="row">${['rascunho','erro'].includes(a.status)?`<button class="btn sm" data-a="pubAd" data-i="${a.id}">Publicar</button>`:''}${['rascunho','erro','publicado','pausado'].includes(a.status)?`<button class="btn ghost sm" data-a="editAd" data-i="${a.id}">Editar</button>`:''}${a.permalink?`<a class="btn ghost sm" href="${esc(a.permalink)}" target="_blank" rel="noopener">Ver no ML</a>`:''}${a.external_item_id?'':`<button class="btn ghost sm" data-a="rmAd" data-i="${a.id}">Excluir</button>`}</td></tr>`}).join('');
   return head('Meus Anúncios','Anúncios do Mercado Livre: gere o rascunho e publique.',`<button class="btn" data-a="newAd">✦ Gerar anúncio</button>`)+
   (S.mlAcc.length?'':`<div class="warnbox" style="margin-bottom:14px"><div>Conecte sua conta do Mercado Livre em <a href="#" data-a="go" data-s="integ" style="color:#F2DB41">Integrações</a> para publicar.</div></div>`)+
   `<div class="card tablewrap">${S.dbAds.length?`<table><tr><th>ANÚNCIO</th><th>PREÇO</th><th>STATUS</th><th></th></tr>${rows}</table>`:'<span class="muted">Nenhum anúncio ainda.</span>'}</div>`}
@@ -1771,8 +1946,16 @@ plano(){
 };
 
 /* ---------- CATÁLOGO GRID (sem perder foco da busca) ---------- */
+function kitBarra(){
+ const el=$('#kitBar');if(!el)return;
+ if(!S.kitModo){el.innerHTML='';return}
+ const ps=S.kitSel.map(prod).filter(Boolean);
+ el.innerHTML=`<div class="kitbar"><div class="kitths">${ps.map(p=>`<img src="${esc(p.img)}" alt="" title="${esc(p.name)}">`).join('')||'<span class="muted">Nenhum produto escolhido</span>'}</div>
+ <div class="kitbar-t"><b>${ps.length} de 6 produtos</b><span>Custo ${brl(ps.reduce((a,p)=>a+p.cost,0))}</span></div>
+ <button class="btn" data-a="kitMontar" ${ps.length<2?'disabled':''}>Montar anúncio do kit</button></div>`;
+}
 function catGrid(){
- const g=$('#catGrid');if(!g)return;
+ const g=$('#catGrid');if(!g)return;kitBarra();
  const q=S.catQ.toLowerCase();
  const list=CATALOG.filter(p=>(S.catCat==='Todos'||p.cat===S.catCat)&&p.name.toLowerCase().includes(q));
  const c=$('#catCount');if(c)c.textContent=list.length+' produto'+(list.length===1?'':'s');
@@ -1780,7 +1963,7 @@ function catGrid(){
  const vis=list.slice(0,S.catLimit);
  g.innerHTML=vis.map(p=>{const has=!!myOf(p.id);const est=p.off?'Indisponível no fornecedor':p.stock>0?p.stock+' em estoque':'Sem estoque';
   const anunciado=SB&&(S.dbAds||[]).some(a=>a.product_id===p.id&&a.external_item_id);
-  return `<div class="pcard"><div class="pfoto"><img class="pimg" src="${esc(p.img)}" alt="" loading="lazy">${anunciado?`<span class="panun" title="Você já anunciou este produto">${ico('M20 6 9 17l-5-5','#fff',11)} Anunciado</span>`:''}</div><div class="b"><div class="pname">${esc(p.name)}</div><div class="muted" style="margin-top:6px;font-size:12.5px">${est} · ${esc(p.cat)}</div><div style="margin-top:6px;font-weight:700;font-size:18px">${brl(p.cost)} <span class="muted" style="font-weight:400;font-size:12px">custo</span></div>${has&&!SB?`<button class="btn ghost" style="width:100%;margin-top:10px" disabled>✓ Cadastrado</button>`:p.off||p.stock<1?`<button class="btn ghost" style="width:100%;margin-top:10px" disabled>Indisponível</button>`:`<button class="btn" style="width:100%;margin-top:10px" data-a="${SB?'anunciar':'reg'}" data-p="${p.id}">${SB?'Anunciar':'Cadastrar produto'}</button>`}</div></div>`}).join('')||'<div class="muted">Nenhum produto encontrado.</div>';
+  return `<div class="pcard${S.kitModo&&S.kitSel.includes(p.id)?' nokit':''}"><div class="pfoto"><img class="pimg" src="${esc(p.img)}" alt="" loading="lazy">${anunciado?`<span class="panun" title="Você já anunciou este produto">${ico('M20 6 9 17l-5-5','#fff',11)} Anunciado</span>`:''}</div><div class="b"><div class="pname">${esc(p.name)}</div><div class="muted" style="margin-top:6px;font-size:12.5px">${est} · ${esc(p.cat)}</div><div style="margin-top:6px;font-weight:700;font-size:18px">${brl(p.cost)} <span class="muted" style="font-weight:400;font-size:12px">custo</span></div>${has&&!SB?`<button class="btn ghost" style="width:100%;margin-top:10px" disabled>✓ Cadastrado</button>`:p.off||p.stock<1?`<button class="btn ghost" style="width:100%;margin-top:10px" disabled>Indisponível</button>`:S.kitModo?`<button class="btn ${S.kitSel.includes(p.id)?'':'ghost'}" style="width:100%;margin-top:10px" data-a="kitTog" data-p="${p.id}">${S.kitSel.includes(p.id)?'✓ No kit':'+ Adicionar ao kit'}</button>`:`<button class="btn" style="width:100%;margin-top:10px" data-a="${SB?'anunciar':'reg'}" data-p="${p.id}">${SB?'Anunciar':'Cadastrar produto'}</button>`}</div></div>`}).join('')||'<div class="muted">Nenhum produto encontrado.</div>';
  if(list.length>vis.length)g.insertAdjacentHTML('beforeend',`<div style="grid-column:1/-1;text-align:center;margin-top:8px"><button class="btn ghost" data-a="catMore">Mostrar mais (${list.length-vis.length} restantes)</button></div>`);
 }
 
@@ -1913,6 +2096,14 @@ const A={
  close(){closeModal()},
  catcat(d){S.catCat=d.c;S.catLimit=60;render()},
  anunciar(d){anAbrir(+d.p)},
+ kitModo(){S.kitModo=!S.kitModo;if(!S.kitModo)S.kitSel=[];render()},
+ kitTog(d){const id=+d.p,i=S.kitSel.indexOf(id);if(i>=0)S.kitSel.splice(i,1);else{if(S.kitSel.length>=6)return toast('Um kit tem no máximo 6 produtos');S.kitSel.push(id)}catGrid()},
+ kitMontar(){anAbrirKit(S.kitSel.slice())},
+ kitQtd(d){const k=AN.kit[+d.i];k.qty=Math.min(10,Math.max(1,k.qty+(+d.v)));AN.base.itens[+d.i].qty=k.qty;const y=scrollY;render();scrollTo(0,y)},
+ kitRm(d){if(AN.kit.length<=2)return;AN.kit.splice(+d.i,1);AN.base.itens.splice(+d.i,1);AN.pid=AN.kit[0].pid;const y=scrollY;render();scrollTo(0,y)},
+ kitMais(){S.kitModo=true;S.kitSel=AN.kit.map(k=>k.pid);S.screen='catalogo';render();scrollTo(0,0)},
+ gaTitulo(){AN.titulo=gaTitulo(AN.base,AN.titulo);const i=$('#anT');if(i)i.value=AN.titulo;const n=$('#anTn');if(n)n.textContent=AN.titulo.length+'/60'},
+ gaDesc(){AN.desc=gaDescricao(AN.base);const t=$('#anD');if(t)t.value=AN.desc;const n=$('#anDn');if(n)n.textContent=AN.desc.length.toLocaleString('pt-BR')+'/50.000'},
  anTipo(d){if(AN.modo==='publicado')return;AN.tipo=d.t;anDesenha()},
  anPub(){anSalvar(true)},
  anRas(){anSalvar(false)},

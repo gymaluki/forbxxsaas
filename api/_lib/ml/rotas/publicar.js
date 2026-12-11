@@ -99,6 +99,18 @@ export default async function handler(req, res) {
       return falhar(422, "Este produto está sem estoque ou indisponível no fornecedor.");
     }
 
+    // Kit: todos os produtos precisam estar disponíveis na quantidade do kit.
+    // O anúncio sai com quantos kits completos dá para montar.
+    let componentes = null;
+    if (Array.isArray(anuncio.kit_itens) && anuncio.kit_itens.length) {
+      const itens = anuncio.kit_itens.map((k) => ({ id: Number(k.product_id), qty: Math.min(10, Math.max(1, Number(k.qty) || 1)) }));
+      if (itens.length < 2 || itens.length > 6 || itens.some((k) => !Number.isInteger(k.id))) return falhar(422, "O kit precisa ter de 2 a 6 produtos.");
+      const linhas = (await db(`supplier_products?id=in.(${itens.map((k) => k.id).join(",")})&select=id,name,stock,active,indisponivel_no_fornecedor,peso_g,altura_cm,largura_cm,comprimento_cm`)) || [];
+      componentes = itens.map((k) => ({ ...linhas.find((l) => l.id === k.id), qty: k.qty }));
+      const ruim = componentes.find((c) => !c.name || !c.active || c.indisponivel_no_fornecedor || c.stock < c.qty);
+      if (ruim) return falhar(422, `Um produto do kit está sem estoque ou indisponível no fornecedor${ruim.name ? `: ${ruim.name}` : ""}.`);
+    }
+
     const conta = anuncio.account_id
       ? await umaLinha(`marketplace_accounts?id=eq.${anuncio.account_id}&user_id=eq.${usuario.id}&select=*`)
       : await umaLinha(`marketplace_accounts?user_id=eq.${usuario.id}&marketplace=eq.mercado_livre&status=neq.removida&order=connected_at.desc&limit=1&select=*`);
@@ -164,7 +176,16 @@ export default async function handler(req, res) {
     ];
     const numero = (v) => { const n = parseFloat(String(v ?? "").replace(",", ".")); return Number.isFinite(n) && n > 0 ? n : null; };
     const doUsuario = MEDIDAS.map((m) => numero(informado(m.id)));
-    const doCatalogo = MEDIDAS.map((m) => numero(produto[m.campo]));
+    // Kit: as medidas de um produto só não servem para a caixa do kit. O vendedor
+    // confirma; a sugestão é o maior de cada lado e a soma dos pesos.
+    const doCatalogo = componentes ? MEDIDAS.map(() => null) : MEDIDAS.map((m) => numero(produto[m.campo]));
+    const sugestaoKit = componentes
+      ? MEDIDAS.map((m) => {
+          const v = componentes.map((c) => numero(c[m.campo]));
+          if (v.some((x) => !x)) return null;
+          return m.campo === "peso_g" ? Math.round(componentes.reduce((a, c, i) => a + v[i] * c.qty, 0)) : Math.max(...v);
+        })
+      : null;
     const medidas = doUsuario.every(Boolean) ? doUsuario : doCatalogo.every(Boolean) ? doCatalogo : null;
     if (medidas) {
       MEDIDAS.forEach((m, i) => atributos.push({ id: m.id, value_name: `${medidas[i]} ${m.un}` }));
@@ -174,7 +195,7 @@ export default async function handler(req, res) {
       if (sp.ok) tipicas = sp.dados?.dimensions || {};
       MEDIDAS.forEach((m, i) => {
         const tipica = Number(tipicas[m.chave]);
-        const ja = doUsuario[i] || doCatalogo[i];
+        const ja = doUsuario[i] || doCatalogo[i] || (sugestaoKit && sugestaoKit[i]);
         faltando.push({
           id: m.id, nome: m.nome, tipo: "number_unit", unidades: [m.un],
           ...(ja ? { sugestao: String(ja) } : Number.isFinite(tipica) && tipica > 0 ? { sugestao: String(Math.round(tipica)) } : {}),
@@ -198,7 +219,7 @@ export default async function handler(req, res) {
       category_id: categoria.id,
       price: Math.round(Number(anuncio.price) * 100) / 100,
       currency_id: "BRL",
-      available_quantity: Math.max(1, Math.min(anuncio.quantity || 10, produto.stock, 999)),
+      available_quantity: Math.max(1, Math.min(anuncio.quantity || 10, componentes ? Math.min(...componentes.map((c) => Math.floor(c.stock / c.qty))) : produto.stock, 999)),
       buying_mode: "buy_it_now",
       listing_type_id: tipo,
       condition: "new",
