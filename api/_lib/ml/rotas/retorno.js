@@ -50,9 +50,12 @@ export default async function handler(req, res) {
     // Uma conta do Mercado Livre pertence a uma conta do Forboox só. Se fosse
     // de duas, não daria para saber de quem é cada venda que chega.
     const existente = await umaLinha(
-      `marketplace_accounts?marketplace=eq.mercado_livre&external_user_id=eq.${encodeURIComponent(mlUserId)}&select=id,user_id`
+      `marketplace_accounts?marketplace=eq.mercado_livre&external_user_id=eq.${encodeURIComponent(mlUserId)}&select=id,user_id,status`
     );
-    if (existente && existente.user_id !== vendedorId) {
+    // Se a conta foi desconectada no outro login, ela está livre: passa para
+    // quem está conectando agora. Só barra se ainda estiver ativa em outro login.
+    const livre = existente && ["removida", "desconectada"].includes(existente.status);
+    if (existente && existente.user_id !== vendedorId && !livre) {
       await registrar("ml-retorno", "Conta do Mercado Livre já ligada a outra conta do Forboox", {
         ml_user_id: mlUserId,
         tentou: vendedorId,
@@ -65,7 +68,12 @@ export default async function handler(req, res) {
       await db(`marketplace_accounts?id=eq.${contaId}`, {
         method: "PATCH",
         headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({ status: "ativa", nickname: apelido, connected_at: new Date().toISOString() }),
+        body: JSON.stringify({
+          user_id: vendedorId,
+          status: "ativa",
+          nickname: apelido,
+          connected_at: new Date().toISOString(),
+        }),
       });
     } else {
       const criada = await db("marketplace_accounts", {

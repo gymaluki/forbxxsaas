@@ -553,7 +553,7 @@ async function apiAdm(acao,corpo){return api('/api/admin/'+acao,corpo)}
 async function carregaForn(){S.forn={estado:'carregando'};try{const r=await apiAdm('fornecedores');S.forn={estado:'ok',lista:r.fornecedores||[]}}catch(e){S.forn={estado:'erro',msg:e.message}}if(S.screen==='fornecedores')render()}
 function avisoRetornoMl(){
  const q=new URLSearchParams(location.search);const st=q.get('ml');if(!st)return;
- const M={recusado:'Você não autorizou o Forboox no Mercado Livre.',expirou:'O pedido de conexão expirou. Tente de novo.',conta_ja_ligada:'Esta conta do Mercado Livre já está ligada a outro usuário do Forboox.'};
+ const M={recusado:'Você não autorizou o Forboox no Mercado Livre.',expirou:'O pedido de conexão expirou. Tente de novo.',conta_ja_ligada:'Esta conta do Mercado Livre já está conectada em outro login do Forboox. Entre nesse login, vá em Integrações e clique em Desconectar conta; depois conecte aqui de novo.'};
  toast(st==='conectado'?'Mercado Livre conectado!':(M[q.get('motivo')]||'Não foi possível conectar o Mercado Livre.'));
  history.replaceState(null,'',location.pathname);S.screen='integ';render();
 }
