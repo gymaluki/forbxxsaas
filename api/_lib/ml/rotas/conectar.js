@@ -2,7 +2,7 @@
 // Devolve { url } da tela de autorização do Mercado Livre. O painel manda o
 // vendedor para lá; na volta, o Mercado Livre chama /api/ml/retorno.
 
-import { usuarioLogado, responder } from "../base.js";
+import { usuarioLogado, responder, origemPermitida } from "../base.js";
 import { assinarEstado } from "../estado.js";
 
 export default async function handler(req, res) {
@@ -21,7 +21,7 @@ export default async function handler(req, res) {
     "https://auth.mercadolivre.com.br/authorization" +
     `?response_type=code&client_id=${encodeURIComponent(clientId)}` +
     `&redirect_uri=${encodeURIComponent(redirectUri)}` +
-    `&state=${encodeURIComponent(assinarEstado(usuario.id))}`;
+    `&state=${encodeURIComponent(assinarEstado(usuario.id, origemPermitida(req.headers.origin)))}`;
 
   return responder(res, 200, { url });
 }

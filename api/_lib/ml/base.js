@@ -68,6 +68,24 @@ export function responder(res, status, corpo) {
   res.end(JSON.stringify(corpo));
 }
 
+/**
+ * Só estes endereços servem de volta depois do Mercado Livre: os domínios do
+ * Forboox, o endereço da Vercel e o FRONTEND_URL. Qualquer outro é ignorado,
+ * para ninguém usar o retorno como ponte para outro site.
+ */
+export function origemPermitida(origem) {
+  let u;
+  try { u = new URL(String(origem || "")); } catch { return ""; }
+  if (u.protocol !== "https:") return "";
+  const h = u.hostname.toLowerCase();
+  const extra = (() => { try { return new URL(process.env.FRONTEND_URL || "").hostname.toLowerCase(); } catch { return ""; } })();
+  const ok =
+    h === "forboox.com" || h.endsWith(".forboox.com") ||
+    h === "forboox.com.br" || h.endsWith(".forboox.com.br") ||
+    h === "forbxxsaas-seven.vercel.app" || (extra && h === extra);
+  return ok ? `https://${h}` : "";
+}
+
 /** Endereço público do painel, para onde o vendedor volta depois de conectar. */
 export function enderecoDoPainel(req) {
   if (process.env.FRONTEND_URL) return process.env.FRONTEND_URL.replace(/\/$/, "");

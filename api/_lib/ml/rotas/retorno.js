@@ -3,8 +3,8 @@
 // autoriza o app. Troca o code pelos tokens, guarda a conta e devolve o
 // vendedor ao painel com ?ml=conectado ou ?ml=erro&motivo=...
 
-import { db, umaLinha, registrar, enderecoDoPainel, ml } from "../base.js";
-import { conferirEstado } from "../estado.js";
+import { db, umaLinha, registrar, enderecoDoPainel, ml, origemPermitida } from "../base.js";
+import { lerEstado } from "../estado.js";
 
 function voltar(res, painel, query) {
   res.statusCode = 302;
@@ -13,13 +13,15 @@ function voltar(res, painel, query) {
 }
 
 export default async function handler(req, res) {
-  const painel = enderecoDoPainel(req);
   const { code, state, error } = req.query || {};
+  const estado = lerEstado(state);
+  // Volta para o endereço de onde o vendedor saiu (é lá que ele está logado).
+  const painel = origemPermitida(estado?.volta) || enderecoDoPainel(req);
 
   if (error) return voltar(res, painel, "ml=erro&motivo=recusado");
   if (!code || !state) return voltar(res, painel, "ml=erro&motivo=parametros");
 
-  const vendedorId = conferirEstado(state);
+  const vendedorId = estado?.vendedorId;
   if (!vendedorId) {
     await registrar("ml-retorno", "State do OAuth inválido, vencido ou forjado", null);
     return voltar(res, painel, "ml=erro&motivo=expirou");
