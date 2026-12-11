@@ -74,6 +74,11 @@ tr:last-child td{border-bottom:0}
 .stat .v{font-size:28px;font-weight:700;margin-top:10px;letter-spacing:-.5px}
 .ico{width:30px;height:30px;border-radius:8px;background:rgba(242,219,65,.14);display:flex;align-items:center;justify-content:center}
 #side{width:236px;flex:none;border-right:1px solid var(--line);background:#0b0e14;padding:18px 12px;height:100vh;position:sticky;top:0;overflow-y:auto}
+#side.navc{width:72px}
+#side.navc .nav-h,#side.navc .navlbl{display:none}
+#side.navc .nav{text-align:center}
+#side.navc .nav>span{justify-content:center}
+#side.navc .logo{justify-content:center}
 .nav-h{font-size:10px;letter-spacing:1.6px;color:var(--mut2);font-weight:600;padding:16px 10px 6px}
 .nav{display:block;width:100%;text-align:left;background:none;border:0;padding:12px 14px;margin-bottom:4px;border-radius:12px;color:#a9b2c3;cursor:pointer;font-size:14px}
 .nav:hover{background:rgba(255,255,255,.04)}
@@ -342,7 +347,7 @@ const S={
  ads:[],
  target:30,
  promos:[],
- orders:[],oTab:'pagar',fq:'',email:'',profile:{nome:null,loja:'',wpp:'',dev:''},pw:{a:'',b:''},cats:[],dce:true,light:false,aff:false,
+ orders:[],oTab:'pagar',fq:'',email:'',profile:{nome:null,loja:'',wpp:'',dev:''},pw:{a:'',b:''},cats:[],dce:true,light:false,aff:false,navC:false,
  tickets:[],
  tk:null,
  wallet:{saques:[]},
@@ -1465,10 +1470,10 @@ const TITLES={};NAV.forEach(g=>g[1].forEach(i=>TITLES[i[0]]=i[1]));
 function shell(){
  const sup=SUP.mode==='supplier';
  const NAVX=sup?(SB?NAV_SUP_DB:NAV_SUP):(AUTH.role==='admin'&&SB?[[NAV[0][0],NAV[0][1].concat([['fornecedores','Fornecedores','M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8']])]]:NAV);
- const side=NAVX.map(g=>(g[0]?`<div class="nav-h">${g[0]}</div>`:"")+g[1].map(i=>`<button class="nav ${S.screen===i[0]?'on':''}" data-a="go" data-s="${i[0]}"><span style="display:flex;align-items:center;gap:12px">${ico(i[2],S.screen===i[0]?'#F2DB41':'#a9b2c3',19)}${i[1]}</span></button>`).join('')).join('');
+ const side=NAVX.map(g=>(g[0]?`<div class="nav-h">${g[0]}</div>`:"")+g[1].map(i=>`<button class="nav ${S.screen===i[0]?'on':''}" data-a="go" data-s="${i[0]}" title="${i[1]}"><span style="display:flex;align-items:center;gap:12px">${ico(i[2],S.screen===i[0]?'#F2DB41':'#a9b2c3',19)}<span class="navlbl">${i[1]}</span></span></button>`).join('')).join('');
  const open=sup&&SB?PT.lista.filter(o=>!o.cancelado&&o.status==='novo').length:(sup?SUP.orders:S.orders).filter(o=>o.st==='Novo').length;
  return `<div style="display:flex;min-height:100vh">
-<aside id="side" class="${S.menu?'open':''}"><div class="logo" style="padding:4px 8px 10px"><img src="__logo2__" alt="Forboox" style="height:40px;width:auto"></div>${side}</aside>
+<aside id="side" class="${S.menu?'open':''} ${S.navC?'navc':''}"><div class="logo" style="padding:4px 8px 10px"><img src="__logo2__" alt="Forboox" style="height:40px;width:auto"></div><button class="btn ghost sm" data-a="navToggle" style="width:100%;margin-bottom:8px" aria-label="Recolher menu">${S.navC?'»':'« Recolher'}</button>${side}</aside>
 <div style="flex:1;min-width:0">
 <header style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(9,11,16,.92);z-index:20">
 <div class="row"><button id="menu-btn" class="btn ghost sm" data-a="menu">☰</button><div><div style="font-weight:700">${(()=>{const h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'})()}, ${esc(cap((S.profile.nome||S.user||'').split(' ')[0]))}</div><div class="muted" style="font-size:13px">${sup?'Separe, despache e mantenha o estoque em dia.':'Escolha produtos, prepare anúncios e acompanhe pedidos.'}</div></div></div>
@@ -1932,6 +1937,7 @@ const A={
  rmPromo(d){S.promos=S.promos.filter(x=>x.id!==+d.i);render()},
  eye(){const i=document.getElementById('lgpw');if(i)i.type=i.type==='password'?'text':'password'},
  theme(){S.light=!S.light;document.body.classList.toggle('light',S.light);render()},
+ navToggle(){S.navC=!S.navC;render()},
  affReq(){S.aff=true;toast('Pedido enviado — a gente responde e prepara o seu link');render()},
  support(){modal(`<h3>Falar com o suporte</h3><p class="muted">Dúvidas sobre o sistema, sua conta, plano ou cobrança.</p><form data-form="support"><div class="field"><label>Mensagem</label><textarea name="m" rows="4" required placeholder="Conte o que você precisa"></textarea></div><button class="btn">Enviar</button></form>`)},
  newTicket(){modal(`<h3>Abrir chamado</h3><form data-form="ticket"><div class="field"><label>Pedido</label><select name="o"><option value="">Sem pedido específico</option>${S.orders.slice().sort((a,b)=>b.id-a.id).slice(0,20).map(o=>`<option value="${o.id}">#${o.id} · ${esc(nomeDoPedido(o).slice(0,40))}</option>`).join('')}</select></div><div class="field"><label>Assunto</label><input name="s" required placeholder="Ex.: Produto veio errado"></div><div class="field"><label>Mensagem para o fornecedor</label><textarea name="m" rows="4" required></textarea></div><button class="btn">Abrir chamado</button></form>`)},
