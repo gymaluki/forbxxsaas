@@ -21,11 +21,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit;text-decoration:none}
 .grid-bg{background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:48px 48px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(145deg,#F2DB41,#DDC120);color:#17120a;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:14px}
-.btn:hover{filter:brightness(1.15)}
+.btn{transition:filter .15s,transform .1s,background .15s,border-color .15s}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost:hover{filter:none;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22)}
+.btn:focus-visible,.nav:focus-visible,.chip:focus-visible{outline:2px solid rgba(242,219,65,.6);outline-offset:2px}
 .btn.ghost{color:#fff;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)}
 .btn.danger{background:#7a2a2a;color:#fff}
 .btn.sm{padding:7px 12px;font-size:13px;border-radius:8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,0) 140px),var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
 .muted{color:var(--mut)}
 .pill{display:inline-block;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.07);color:#cbd3e2;white-space:nowrap}
 .pill.ok{background:rgba(242,219,65,.15);color:var(--g2)}
@@ -33,7 +37,8 @@ a{color:inherit;text-decoration:none}
 .pill.bad{background:rgba(240,106,106,.14);color:var(--bad)}
 .pill.info{background:rgba(120,160,255,.14);color:#9bb8ff}
 input,select,textarea{background:#0b0e14;border:1px solid rgba(255,255,255,.12);border-radius:9px;padding:10px 12px;width:100%;outline:none}
-input:focus,select:focus,textarea:focus{border-color:var(--g3)}
+input,select,textarea{transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--g3);box-shadow:0 0 0 3px rgba(242,219,65,.13)}
 label{display:block;font-size:12px;color:var(--mut);margin:0 0 6px}
 .field{margin-bottom:14px}
 table{width:100%;border-collapse:collapse}
@@ -74,15 +79,12 @@ tr:last-child td{border-bottom:0}
 .stat .v{font-size:28px;font-weight:700;margin-top:10px;letter-spacing:-.5px}
 .ico{width:30px;height:30px;border-radius:8px;background:rgba(242,219,65,.14);display:flex;align-items:center;justify-content:center}
 #side{width:236px;flex:none;border-right:1px solid var(--line);background:#0b0e14;padding:18px 12px;height:100vh;position:sticky;top:0;overflow-y:auto}
-#side.navc{width:72px}
-#side.navc .nav-h,#side.navc .navlbl{display:none}
-#side.navc .nav{text-align:center}
-#side.navc .nav>span{justify-content:center}
-#side.navc .logo{justify-content:center}
 .nav-h{font-size:10px;letter-spacing:1.6px;color:var(--mut2);font-weight:600;padding:16px 10px 6px}
 .nav{display:block;width:100%;text-align:left;background:none;border:0;padding:12px 14px;margin-bottom:4px;border-radius:12px;color:#a9b2c3;cursor:pointer;font-size:14px}
-.nav:hover{background:rgba(255,255,255,.04)}
-.nav.on{background:rgba(242,219,65,.18);color:#fff;font-weight:600}
+.nav{position:relative;transition:background .15s,color .15s}
+.nav:hover{background:rgba(255,255,255,.05);color:#fff}
+.nav.on{background:rgba(242,219,65,.13);color:#fff;font-weight:600}
+.nav.on::before{content:"";position:absolute;left:-12px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--g)}
 .logo{display:flex;align-items:center;gap:10px}
 .logo .mk{width:34px;height:34px;border-radius:9px;background:var(--g);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px}
 .logo b{font-size:19px;letter-spacing:-.3px}
@@ -299,6 +301,45 @@ tr:last-child td{border-bottom:0}
 .light #side .logo{background:#10141c;border-radius:12px;margin-bottom:8px}.light header svg[stroke='#fff']{stroke:#10141c}.light .btn.ghost{border-color:rgba(10,15,25,.2)}.light .modebar{color:#B89C14;background:rgba(242,219,65,.14)}
 .stockin{width:84px!important;padding:7px 9px!important;text-align:center}
 @media print{body *{visibility:hidden}#picklist,#picklist *{visibility:visible}#picklist{position:absolute;left:0;top:0;width:100%;color:#000;background:#fff;padding:20px}#picklist table *{color:#000!important;border-color:#999!important}}
+/* ---------- refino visual ---------- */
+body{-webkit-font-smoothing:antialiased}
+html{scrollbar-color:rgba(255,255,255,.16) transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.13);border-radius:999px;border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background-color:rgba(255,255,255,.24)}
+header{backdrop-filter:blur(12px)}
+.srch{transition:border-color .15s,box-shadow .15s}
+.srch:focus-within{border-color:var(--g3);box-shadow:0 0 0 3px rgba(242,219,65,.13)}
+.srch input:focus,.lgin input:focus,.ppgrupo input:focus{box-shadow:none}
+.h1{font-size:26px}
+.stat .v{font-variant-numeric:tabular-nums}
+tr:hover>td{background:rgba(255,255,255,.02)}
+.chip{transition:background .15s,border-color .15s,color .15s}
+.chip:not(.on):not(:disabled):hover{border-color:rgba(255,255,255,.26);color:#fff}
+.empty>svg{box-sizing:content-box;width:34px;height:34px;padding:16px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.modalbg{backdrop-filter:blur(4px)}
+.light .nav:hover{color:#10141c;background:rgba(10,15,25,.05)}
+.light .btn.ghost:hover{background:rgba(10,15,25,.06);border-color:rgba(10,15,25,.3)}
+.light .empty>svg{background:rgba(10,15,25,.04)}
+.light tr:hover>td{background:rgba(10,15,25,.03)}
+.light .chip:not(.on):not(:disabled):hover{border-color:rgba(10,15,25,.35)}
+/* menu lateral: logo + recolher para só ícones */
+#side{overflow-x:hidden}
+#side .logo{height:46px;padding:0 8px;margin-bottom:16px}
+#side .logo img{height:40px;width:auto;display:block}
+#side .lgmark{display:none!important}
+#navc-btn{display:none}
+@media(min-width:861px){
+ #navc-btn{display:inline-flex}
+ #side{transition:width .22s ease}
+ #side.navc{width:76px}
+ #side.navc .logo{justify-content:center;padding:0}
+ #side.navc .lgfull{display:none}
+ #side.navc .lgmark{display:block!important;height:38px}
+ #side.navc .nav-h,#side.navc .navlbl{display:none}
+ #side.navc .nav{padding:12px 0}
+ #side.navc .nav>span{justify-content:center}
+}
 #menu-btn{display:none}
 @media(max-width:860px){
  #side{position:fixed;left:-260px;z-index:40;transition:.2s}
@@ -354,6 +395,7 @@ const S={
  plan:{k:'mensal',st:'Ativa',renew:'19/12/2026'}
 };
 
+try{S.navC=localStorage.getItem('fbx_navc')==='1'}catch(e){}
 const SERIES=[0,0,0,0,0,0,0,0,0,0,0,0,0];
 
 /* ---------- MODO FORNECEDOR (dados de teste, em memória) ---------- */
@@ -1473,10 +1515,10 @@ function shell(){
  const side=NAVX.map(g=>(g[0]?`<div class="nav-h">${g[0]}</div>`:"")+g[1].map(i=>`<button class="nav ${S.screen===i[0]?'on':''}" data-a="go" data-s="${i[0]}" title="${i[1]}"><span style="display:flex;align-items:center;gap:12px">${ico(i[2],S.screen===i[0]?'#F2DB41':'#a9b2c3',19)}<span class="navlbl">${i[1]}</span></span></button>`).join('')).join('');
  const open=sup&&SB?PT.lista.filter(o=>!o.cancelado&&o.status==='novo').length:(sup?SUP.orders:S.orders).filter(o=>o.st==='Novo').length;
  return `<div style="display:flex;min-height:100vh">
-<aside id="side" class="${S.menu?'open':''} ${S.navC?'navc':''}"><div class="logo" style="padding:4px 8px 10px"><img src="__logo2__" alt="Forboox" style="height:40px;width:auto"></div><button class="btn ghost sm" data-a="navToggle" style="width:100%;margin-bottom:8px" aria-label="Recolher menu">${S.navC?'»':'« Recolher'}</button>${side}</aside>
+<aside id="side" class="${S.menu?'open':''} ${S.navC?'navc':''}"><div class="logo"><img class="lgfull" src="__logo2__" alt="Forboox"><img class="lgmark" src="__simbolo__" alt="Forboox"></div>${side}</aside>
 <div style="flex:1;min-width:0">
 <header style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(9,11,16,.92);z-index:20">
-<div class="row"><button id="menu-btn" class="btn ghost sm" data-a="menu">☰</button><div><div style="font-weight:700">${(()=>{const h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'})()}, ${esc(cap((S.profile.nome||S.user||'').split(' ')[0]))}</div><div class="muted" style="font-size:13px">${sup?'Separe, despache e mantenha o estoque em dia.':'Escolha produtos, prepare anúncios e acompanhe pedidos.'}</div></div></div>
+<div class="row"><button id="menu-btn" class="btn ghost sm" data-a="menu">☰</button><button id="navc-btn" class="btn ghost sm" data-a="navToggle" style="padding:9px" aria-label="Recolher ou expandir o menu" title="Recolher ou expandir o menu">${ico('M3 4h18v16H3zM9 4v16','#fff',18)}</button><div><div style="font-weight:700">${(()=>{const h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'})()}, ${esc(cap((S.profile.nome||S.user||'').split(' ')[0]))}</div><div class="muted" style="font-size:13px">${sup?'Separe, despache e mantenha o estoque em dia.':'Escolha produtos, prepare anúncios e acompanhe pedidos.'}</div></div></div>
 <div class="row" style="gap:10px"><button class="btn ghost sm" data-a="go" data-s="pedidos" style="position:relative;padding:9px" aria-label="Pedidos novos">${ico(IC.bell,'#fff',18)}${open?`<span style="position:absolute;top:-7px;right:-7px;background:#e5484d;color:#fff;font-size:11px;font-weight:700;border-radius:999px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center">${open}</span>`:''}</button>
 <div class="row uchip" style="gap:8px;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:5px 12px 5px 6px"><span style="width:28px;height:28px;border-radius:8px;background:linear-gradient(145deg,#F2DB41,#DDC120);color:#17120a;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center">${esc((S.profile.nome||S.user||'U').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span><span class="uname" style="font-size:14px;font-weight:600">${esc(S.profile.nome||cap(S.user))}</span></div>
 <button class="btn ghost sm" data-a="theme" style="padding:9px" aria-label="Alternar tema">${ico(IC.moon,'#fff',18)}</button>
@@ -1937,7 +1979,7 @@ const A={
  rmPromo(d){S.promos=S.promos.filter(x=>x.id!==+d.i);render()},
  eye(){const i=document.getElementById('lgpw');if(i)i.type=i.type==='password'?'text':'password'},
  theme(){S.light=!S.light;document.body.classList.toggle('light',S.light);render()},
- navToggle(){S.navC=!S.navC;render()},
+ navToggle(){S.navC=!S.navC;const a=$('#side');if(a)a.classList.toggle('navc',S.navC);try{localStorage.setItem('fbx_navc',S.navC?'1':'0')}catch(e){}},
  affReq(){S.aff=true;toast('Pedido enviado — a gente responde e prepara o seu link');render()},
  support(){modal(`<h3>Falar com o suporte</h3><p class="muted">Dúvidas sobre o sistema, sua conta, plano ou cobrança.</p><form data-form="support"><div class="field"><label>Mensagem</label><textarea name="m" rows="4" required placeholder="Conte o que você precisa"></textarea></div><button class="btn">Enviar</button></form>`)},
  newTicket(){modal(`<h3>Abrir chamado</h3><form data-form="ticket"><div class="field"><label>Pedido</label><select name="o"><option value="">Sem pedido específico</option>${S.orders.slice().sort((a,b)=>b.id-a.id).slice(0,20).map(o=>`<option value="${o.id}">#${o.id} · ${esc(nomeDoPedido(o).slice(0,40))}</option>`).join('')}</select></div><div class="field"><label>Assunto</label><input name="s" required placeholder="Ex.: Produto veio errado"></div><div class="field"><label>Mensagem para o fornecedor</label><textarea name="m" rows="4" required></textarea></div><button class="btn">Abrir chamado</button></form>`)},

@@ -14,7 +14,9 @@ def uri(nome, tipo):
 s = open(os.path.join(A, 'app.src.html'), encoding='utf-8').read()
 for i in range(1, 9):
     s = s.replace('__p%d__' % i, uri('p%d.jpg' % i, 'jpeg'))
-s = s.replace('__logo2__', uri('logo2.png', 'png'))
+# logo2-p / simbolo-p: versoes reduzidas (160px de altura) de logo2.png e simbolo.png
+s = s.replace('__logo2__', uri('logo2-p.png', 'png'))
+s = s.replace('__simbolo__', uri('simbolo-p.png', 'png'))
 s = s.replace('__logo__', uri('logo.png', 'png'))
 for k in ('ml', 'shopee'):
     s = s.replace('__%s__' % k, uri(k + '.png', 'png'))
