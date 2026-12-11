@@ -1209,35 +1209,65 @@ const GA_SEG=[
  ['eletronico',/eletr[ôo]nic|carregador|cabo|usb|bluetooth|smartwatch|rel[óo]gio|tablet|\bled\b|c[âa]mera|caixa de som|power ?bank|rede|hdmi/i]
 ];
 const GA_USO={
- fone:['Uso Diário','Trabalho e Estudo','Treino','Presente'],casa:['Casa e Cozinha','Uso Doméstico','Organização da Casa','Dia a Dia'],
- ferramenta:['Uso Doméstico e Profissional','Manutenção e Reparos','Oficina','Reparos em Casa'],eletronico:['Uso Diário','Casa e Escritório','Presente','Viagem'],
- brinquedo:['Presente Infantil','Diversão em Família','Brincadeira','Presente'],beleza:['Cuidados Pessoais','Uso Diário','Viagem','Presente'],
- auto:['Uso Veicular','Acessório Automotivo','Carro'],camping:['Camping e Pesca','Atividades ao Ar Livre','Aventura'],saude:['Bem-Estar','Relaxamento','Uso Diário'],
- bebe:['Bebê','Enxoval','Presente'],pet:['Pet','Higiene Pet','Cuidados Pet'],geral:['Uso Diário','Presente','Casa']};
+ fone:['Uso Diário','Trabalho e Estudo','Treino','Presente','Música e Chamadas','Celular','Academia','Viagem','Home Office'],
+ casa:['Casa e Cozinha','Uso Doméstico','Organização da Casa','Dia a Dia','Casa','Apartamento','Utilidade Doméstica'],
+ ferramenta:['Uso Doméstico e Profissional','Manutenção e Reparos','Oficina','Reparos em Casa','Profissional','Marcenaria','Bricolagem','Obra','Caixa de Ferramentas'],
+ eletronico:['Uso Diário','Casa e Escritório','Presente','Viagem','Home Office','Escritório','Celular','Notebook','Casa'],
+ brinquedo:['Presente Infantil','Diversão em Família','Brincadeira','Presente','Dia das Crianças','Natal','Aniversário','Criança'],
+ beleza:['Cuidados Pessoais','Uso Diário','Viagem','Presente','Salão','Casa','Rotina de Beleza'],
+ auto:['Uso Veicular','Acessório Automotivo','Carro','Viagem','Moto','Garagem'],
+ camping:['Camping e Pesca','Atividades ao Ar Livre','Aventura','Camping','Pescaria','Trilha','Viagem'],
+ saude:['Bem-Estar','Relaxamento','Uso Diário','Casa','Presente','Rotina de Cuidados'],
+ bebe:['Bebê','Enxoval','Presente','Chá de Bebê','Recém-Nascido','Maternidade'],
+ pet:['Pet','Higiene Pet','Cuidados Pet','Cachorro e Gato','Banho e Tosa'],
+ geral:['Uso Diário','Presente','Casa','Dia a Dia','Escritório','Viagem']};
 const GA_ABRE=[
  'Você está vendo: {n}.','{n} — praticidade para o seu dia a dia.','Conheça {n}, feito para quem busca funcionalidade sem complicação.',
- '{n}: tudo o que você precisa saber está aqui embaixo.','Procurando {n}? Confira os detalhes deste produto.','{n}, novo e pronto para fazer parte da sua rotina.'];
+ '{n}: tudo o que você precisa saber está aqui embaixo.','Procurando {n}? Confira os detalhes deste produto.','{n}, novo e pronto para fazer parte da sua rotina.',
+ 'Chegou {n} para facilitar a sua rotina.','Simples de usar e útil todos os dias: {n}.','Se você procura {n}, está no anúncio certo.',
+ '{n}. Leia a descrição completa e veja por que vale a pena.','Mais praticidade no seu dia: {n}.','Este anúncio é de {n}, produto novo.',
+ '{n} — confira abaixo as características e o que vem na embalagem.','Para quem quer resolver de um jeito simples: {n}.','Garanta {n} e tenha mais praticidade no dia a dia.',
+ 'Destaque para {n}: prático, funcional e fácil de usar.','Uma escolha certeira para o seu dia a dia: {n}.','Olha só: {n}, do jeito que você procurava.'];
 const GA_ABRE_KIT=[
  'Kit com {q} itens para você levar tudo em uma compra só: {l}.','Tudo junto em um único pedido: {l}.','Monte sua rotina de uma vez com este kit: {l}.',
- 'Kit completo com {q} itens: {l}. Uma compra, uma entrega.','Leve em um só anúncio: {l}.'];
+ 'Kit completo com {q} itens: {l}. Uma compra, uma entrega.','Leve em um só anúncio: {l}.','Em vez de comprar separado, leve o kit: {l}.',
+ 'Kit pensado para quem quer praticidade: {l}.','Combinação que funciona junta: {l}.','{q} itens, um pedido só: {l}.',
+ 'Este kit reúne {l}, tudo chegando no mesmo pacote.','Kit pronto para usar ou presentear: {l}.','Tudo o que você precisa em um só lugar: {l}.'];
 const GA_BEN={
- fone:['Um acessório que acompanha você no trabalho, nos estudos e nos momentos de lazer.','Ideal para ouvir música, assistir vídeos e atender chamadas no dia a dia.'],
- casa:['Um item útil para deixar a rotina da casa mais prática.','Pensado para o uso do dia a dia, ajuda a manter tudo mais organizado.','Uma solução simples para tarefas comuns da casa.'],
- ferramenta:['Uma ferramenta útil para manutenção, pequenos reparos e projetos em casa.','Boa opção para ter sempre à mão na caixa de ferramentas.'],
- eletronico:['Um acessório útil para o dia a dia em casa, no trabalho ou em viagem.','Prático de usar e fácil de levar para onde você precisar.'],
- brinquedo:['Uma ótima opção de presente para momentos de diversão.','Diversão garantida para brincar em casa ou em família.'],
- beleza:['Ideal para a sua rotina de cuidados pessoais.','Prático para usar em casa ou levar em viagens.'],
- auto:['Um acessório útil para o seu veículo no dia a dia.','Prático para quem passa bastante tempo no carro ou na moto.'],
- camping:['Uma boa companhia para camping, pescarias e atividades ao ar livre.','Útil para ter à mão em viagens e aventuras.'],
- saude:['Ideal para incluir na sua rotina de bem-estar.','Um aliado para momentos de descanso e relaxamento.'],
- bebe:['Pensado para facilitar a rotina com o bebê.','Uma boa opção para o enxoval ou para presentear.'],
- pet:['Ideal para a rotina de cuidados com o seu pet.','Facilita o dia a dia de quem tem cães ou gatos em casa.'],
- geral:['Um item útil para o seu dia a dia.','Prático e fácil de usar.']};
+ fone:['Um acessório que acompanha você no trabalho, nos estudos e nos momentos de lazer.','Ideal para ouvir música, assistir vídeos e atender chamadas no dia a dia.','Prático para levar na bolsa ou na mochila e usar onde quiser.','Uma boa opção para quem passa o dia conectado ao celular.','Perfeito para curtir suas músicas e podcasts favoritos.','Um presente certeiro para quem vive com música no ouvido.'],
+ casa:['Um item útil para deixar a rotina da casa mais prática.','Pensado para o uso do dia a dia, ajuda a manter tudo mais organizado.','Uma solução simples para tarefas comuns da casa.','Ideal para quem gosta da casa em ordem sem complicação.','Prático de usar e fácil de guardar.','Um daqueles itens que fazem diferença na rotina da casa.','Ótima opção para casa, apartamento ou para presentear.'],
+ ferramenta:['Uma ferramenta útil para manutenção, pequenos reparos e projetos em casa.','Boa opção para ter sempre à mão na caixa de ferramentas.','Prática para quem gosta de resolver as coisas por conta própria.','Atende bem no uso doméstico e no dia a dia de quem trabalha com reparos.','Um item que não pode faltar na oficina ou na garagem.','Facilita o serviço e ajuda a deixar o trabalho mais rápido.'],
+ eletronico:['Um acessório útil para o dia a dia em casa, no trabalho ou em viagem.','Prático de usar e fácil de levar para onde você precisar.','Ideal para quem quer mais praticidade com a tecnologia do dia a dia.','Boa opção para casa, escritório ou home office.','Uma solução simples para o seu dia conectado.','Ótimo para usar no dia a dia ou para dar de presente.'],
+ brinquedo:['Uma ótima opção de presente para momentos de diversão.','Diversão garantida para brincar em casa ou em família.','Ideal para presentear no aniversário, no Natal ou no Dia das Crianças.','Estimula a brincadeira e rende horas de diversão.','Um presente que faz sucesso com a criançada.','Perfeito para brincar sozinho ou com os amigos.'],
+ beleza:['Ideal para a sua rotina de cuidados pessoais.','Prático para usar em casa ou levar em viagens.','Ajuda a deixar a rotina de beleza mais simples.','Uma ótima opção para presentear quem você gosta.','Fácil de usar no dia a dia, sem complicação.','Um item que facilita a sua rotina em frente ao espelho.'],
+ auto:['Um acessório útil para o seu veículo no dia a dia.','Prático para quem passa bastante tempo no carro ou na moto.','Ajuda a deixar o veículo mais organizado e funcional.','Ideal para quem cuida do carro com carinho.','Boa opção para levar em viagens e no dia a dia.','Um item simples que faz diferença na estrada.'],
+ camping:['Uma boa companhia para camping, pescarias e atividades ao ar livre.','Útil para ter à mão em viagens e aventuras.','Ideal para trilhas, acampamentos e momentos ao ar livre.','Prático para levar na mochila ou no carro.','Perfeito para quem gosta de aventura e natureza.','Um item que vale ter por perto em passeios e viagens.'],
+ saude:['Ideal para incluir na sua rotina de bem-estar.','Um aliado para momentos de descanso e relaxamento.','Prático para usar em casa, no fim de um dia cansativo.','Uma boa opção de presente para quem merece cuidado.','Ajuda a deixar seus momentos de descanso mais confortáveis.','Fácil de usar no dia a dia.'],
+ bebe:['Pensado para facilitar a rotina com o bebê.','Uma boa opção para o enxoval ou para presentear.','Ideal para o chá de bebê ou para os primeiros meses.','Ajuda no dia a dia de mães e pais.','Prático para usar em casa ou levar no passeio.','Um presente útil e carinhoso para a família.'],
+ pet:['Ideal para a rotina de cuidados com o seu pet.','Facilita o dia a dia de quem tem cães ou gatos em casa.','Um cuidado a mais para o seu melhor amigo.','Prático para usar em casa, sem complicação.','Ótima opção para quem trata o pet como parte da família.'],
+ geral:['Um item útil para o seu dia a dia.','Prático e fácil de usar.','Uma boa opção para uso próprio ou para presentear.','Pensado para facilitar a sua rotina.','Simples, funcional e pronto para usar.']};
+const GA_IDEAL={
+ fone:['Ouvir música e podcasts','Atender chamadas','Assistir vídeos e séries','Estudar e trabalhar','Treinos e caminhadas','Viagens'],
+ casa:['Uso em casa','Apartamento','Organização do dia a dia','Rotina doméstica','Presentear'],
+ ferramenta:['Pequenos reparos','Manutenção em casa','Oficina e garagem','Projetos de bricolagem','Uso profissional','Caixa de ferramentas'],
+ eletronico:['Casa','Escritório e home office','Viagens','Uso diário','Presentear'],
+ brinquedo:['Aniversários','Natal','Dia das Crianças','Brincar em família','Presentear'],
+ beleza:['Rotina de cuidados','Viagens','Uso em casa','Presentear'],
+ auto:['Carro','Viagens','Dia a dia no trânsito','Garagem'],
+ camping:['Camping','Pescaria','Trilhas','Viagens','Emergências em casa','Churrasco'],
+ saude:['Momentos de descanso','Fim do dia','Uso em casa','Presentear'],
+ bebe:['Enxoval','Chá de bebê','Rotina com o bebê','Passeios','Presentear'],
+ pet:['Cães','Gatos','Rotina de higiene','Uso em casa'],
+ geral:['Uso diário','Casa','Trabalho','Presentear']};
 const GA_FECHA=[
  'Produto novo, enviado bem embalado.','Sua compra tem a proteção da Compra Garantida do Mercado Livre.','Após a confirmação do pagamento, o pedido é separado e enviado.',
- 'Confira as fotos e as informações acima antes de finalizar a compra.','Ficou com alguma dúvida? Pergunte antes de comprar, respondemos o quanto antes.','Compre com tranquilidade: acompanhe o envio pelo próprio Mercado Livre.'];
-const GA_CABECA_DEST=['DESTAQUES','POR QUE ESCOLHER','PRINCIPAIS CARACTERÍSTICAS','SOBRE O PRODUTO'];
-const GA_CABECA_ESP=['ESPECIFICAÇÕES','FICHA TÉCNICA','INFORMAÇÕES DO PRODUTO'];
+ 'Confira as fotos e as informações acima antes de finalizar a compra.','Ficou com alguma dúvida? Pergunte antes de comprar, respondemos o quanto antes.','Compre com tranquilidade: acompanhe o envio pelo próprio Mercado Livre.',
+ 'Embalamos com cuidado para chegar certinho até você.','Qualquer dúvida, use o campo de perguntas: estamos aqui para ajudar.','Pedido separado com atenção e enviado pelo Mercado Envios.',
+ 'Acompanhe cada etapa da entrega direto no aplicativo do Mercado Livre.','Produto novo, na embalagem.','Aproveite e confira também os outros produtos da nossa loja.'];
+const GA_CABECA_DEST=['DESTAQUES','POR QUE ESCOLHER','PRINCIPAIS CARACTERÍSTICAS','SOBRE O PRODUTO','CONHEÇA O PRODUTO','DETALHES'];
+const GA_CABECA_ESP=['ESPECIFICAÇÕES','FICHA TÉCNICA','INFORMAÇÕES DO PRODUTO','DADOS TÉCNICOS'];
+const GA_CABECA_IDEAL=['IDEAL PARA','PERFEITO PARA','ÓTIMO PARA','USE EM'];
+const GA_KIT_PRE=['Kit {n} em 1 {x}','Kit {x}','Combo {x}','Kit {u} Peças {x}','Conjunto {x}','Kit Completo {x}','Kit Presente {x}','{x} Kit'];
 const gaPick=(arr,k)=>arr[((k%arr.length)+arr.length)%arr.length];
 function gaSeg(nome,cat){const t=(cat||'')+' '+(nome||'');const s=GA_SEG.find(([,re])=>re.test(t));return s?s[0]:'geral'}
 function gaLimpa(nome){
@@ -1252,26 +1282,38 @@ function gaLimpa(nome){
 }
 function gaCorta(t,max=60){t=t.replace(/\s+/g,' ').trim();const ws=t.split(' ');while(ws.length>1&&ws.join(' ').length>max)ws.pop();while(ws.length>1&&(GA_PEQ.has(ws[ws.length-1].toLowerCase())||/^[+\-–/,&]+$/.test(ws[ws.length-1])))ws.pop();return ws.join(' ')}
 function gaNucleo(nome,n=3){const ws=gaLimpa(nome).split(' ');const r=[];for(const w of ws){r.push(w);if(r.filter(x=>!GA_PEQ.has(x.toLowerCase())).length>=n)break}while(r.length>1&&(GA_PEQ.has(r[r.length-1].toLowerCase())||/^\d+$/.test(r[r.length-1])))r.pop();return r.join(' ')}
+/* Mistura previsível: cada clique avança, sem repetir até dar a volta. */
+function gaMistura(arr,semente){const a=arr.slice();let s=(semente*9301+49297)%233280;for(let i=a.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* Separa o nome em blocos: o primeiro é o que o produto é; os outros são
+   características ("com Zoom", "sem Fio Bluetooth", "para Pia") e podem trocar de ordem. */
+function gaBlocos(limpo){
+ const ws=limpo.split(' '),bl=[[]];
+ ws.forEach((w,i)=>{if(i&&['com','para','sem','c/','p/','pra'].includes(w.toLowerCase())&&bl[bl.length-1].length)bl.push([]);bl[bl.length-1].push(w)});
+ return bl.map(b=>b.join(' '));
+}
+function gaPermuta(xs){if(xs.length<=1)return [xs];const out=[];xs.forEach((x,i)=>gaPermuta(xs.slice(0,i).concat(xs.slice(i+1))).forEach(p=>out.push([x,...p])));return out}
 function gaTitulos(base){
  const it=base.itens,seg=base.seg,usos=GA_USO[seg]||GA_USO.geral;
+ const vs=[];
  if(it.length>1){
   const und=it.reduce((a,k)=>a+k.qty,0),n=it.length;
-  const vs=[];
-  for(const tam of [3,2,1]){
+  for(const tam of [3,2,1])for(const sep of [' + ',' e ',', ',' ']){
    const ns=it.map(k=>(k.qty>1?k.qty+' ':'')+gaNucleo(k.nome,tam));
-   vs.push('Kit '+n+' em 1 '+ns.join(' + '),'Kit '+ns.join(' e '),'Combo '+ns.join(' + '),'Kit '+und+' Peças '+ns.join(' '),'Kit '+ns.join(' + ')+' '+gaPick(usos,tam));
+   const x=sep===', '?ns.slice(0,-1).join(', ')+' e '+ns[ns.length-1]:ns.join(sep);
+   GA_KIT_PRE.forEach(t=>{const v=t.replace('{n}',n).replace('{u}',und).replace('{x}',x);vs.push(v);usos.forEach(u=>vs.push(v+' '+u))});
   }
-  // Prefere os títulos em que cabem todos os produtos; cortado só se nenhum couber.
-  const cabem=vs.filter(v=>v.length<=60);
-  return [...new Set((cabem.length?cabem:vs).map(v=>gaCorta(v)).filter(v=>v.length>=10))];
+  const cabem=vs.filter(v=>v.length<=60&&v.length>=15);
+  return [...new Set((cabem.length?cabem:vs.map(v=>gaCorta(v))).map(v=>v.replace(/\s+/g,' ').trim()))];
  }
- const limpo=gaLimpa(it[0].nome);
- const vs=[limpo];
- usos.forEach(u=>{if((limpo+' '+u).length<=60)vs.push(limpo+' '+u)});
- vs.push(gaNucleo(limpo,4)+' '+gaPick(usos,1),gaNucleo(limpo,6));
- return [...new Set(vs.map(v=>gaCorta(v.replace(/\s+/g,' ').trim())).filter(v=>v.length>=10))];
+ const limpo=gaLimpa(it[0].nome),bl=gaBlocos(limpo),cab=bl[0],resto=bl.slice(1,5);
+ const corpos=new Set([limpo]);
+ gaPermuta(resto).forEach(p=>{corpos.add([cab,...p].join(' '));for(let k=0;k<p.length;k++)corpos.add([cab,...p.slice(0,k)].join(' '))});
+ for(const n of [3,4,5,6])corpos.add(gaNucleo(limpo,n));
+ corpos.forEach(c=>{vs.push(c);usos.forEach(u=>vs.push(c+' '+u))});
+ const bons=[...new Set(vs.map(v=>v.replace(/\s+/g,' ').trim()))].filter(v=>v.length>=20&&v.length<=60);
+ return bons.length?bons:[gaCorta(limpo)];
 }
-function gaTitulo(base,atual){const vs=gaTitulos(base);if(!vs.length)return atual||'';for(let i=0;i<vs.length;i++){const v=vs[(GA.n++)%vs.length];if(v!==atual)return v}return vs[0]}
+function gaTitulo(base,atual){const vs=gaMistura(gaTitulos(base),7);if(!vs.length)return atual||'';for(let i=0;i<vs.length;i++){const v=vs[(GA.n++)%vs.length];if(v!==atual)return v}return vs[0]}
 function gaFrases(txt){
  const ok=l=>l&&!/https?:|www\.|@|\b(whats|zap|instagram|telefone|ligue)\b|\d{4,}[-\s]?\d{4}/i.test(l);
  const linhas=textoPuro(txt).split(/\n+/).map(l=>l.replace(/^[\s•\-–*·>]+|[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').replace(GA_FORA,'').replace(/\s+/g,' ').trim()).filter(ok);
@@ -1284,24 +1326,24 @@ function gaDescricao(base){
  const k=GA.d++,seg=base.seg,it=base.itens,kit=it.length>1;
  const nomes=it.map(x=>gaLimpa(x.nome));
  const q=it.reduce((a,x)=>a+x.qty,0);
- const lista=it.map((x,i)=>(x.qty>1?x.qty+'x ':'')+gaNucleo(x.nome,3)).join(', ');
+ const lista=it.map(x=>(x.qty>1?x.qty+'x ':'')+gaNucleo(x.nome,3)).join(', ');
+ const mx=(arr,n,s)=>gaMistura(arr,k*31+s).slice(0,n);
  const blocos=[];
- blocos.push(kit?gaPick(GA_ABRE_KIT,k).replace('{q}',q).replace('{l}',lista):gaPick(GA_ABRE,k).replace('{n}',nomes[0]));
- blocos.push(gaPick(GA_BEN[seg]||GA_BEN.geral,k+1));
+ blocos.push(kit?gaPick(gaMistura(GA_ABRE_KIT,3),k).replace('{q}',q).replace('{l}',lista):gaPick(gaMistura(GA_ABRE,5),k).replace(/\{n\}/g,nomes[0]));
+ blocos.push(mx(GA_BEN[seg]||GA_BEN.geral,2,1).join(' '));
  if(kit){
-  blocos.push('O QUE VEM NO KIT\n'+it.map((x,i)=>'• '+x.qty+'x '+nomes[i]).join('\n'));
-  it.forEach((x,i)=>{const f=gaFrases(x.desc);const linhas=[...f.dest.slice(0,3),...f.esp.slice(0,6)];if(linhas.length)blocos.push(nomes[i].toUpperCase()+'\n'+linhas.map(l=>'• '+l).join('\n'))});
+  blocos.push(gaPick(['O QUE VEM NO KIT','ITENS DO KIT','VOCÊ RECEBE'],k)+'\n'+it.map((x,i)=>'• '+x.qty+'x '+nomes[i]).join('\n'));
+  it.forEach((x,i)=>{const f=gaFrases(x.desc);const linhas=[...mx(f.dest,3,i+2),...f.esp.slice(0,6)];if(linhas.length)blocos.push(nomes[i].toUpperCase()+'\n'+linhas.map(l=>'• '+l).join('\n'))});
  }else{
   const f=gaFrases(it[0].desc);
-  if(f.dest.length)blocos.push(gaPick(GA_CABECA_DEST,k)+'\n'+f.dest.map(l=>'• '+l).join('\n'));
-  if(f.esp.length)blocos.push(gaPick(GA_CABECA_ESP,k)+'\n'+f.esp.map(l=>'• '+l).join('\n'));
-  blocos.push('O QUE VEM NA EMBALAGEM\n• 1x '+nomes[0]);
+  if(f.dest.length)blocos.push(gaPick(GA_CABECA_DEST,k)+'\n'+mx(f.dest,6,2).map(l=>'• '+l).join('\n'));
+  if(f.esp.length)blocos.push(gaPick(GA_CABECA_ESP,k+1)+'\n'+f.esp.map(l=>'• '+l).join('\n'));
  }
- const fecha=[0,1,2].map(i=>gaPick(GA_FECHA,k+i*2));
- blocos.push([...new Set(fecha)].join('\n'));
+ blocos.push(gaPick(GA_CABECA_IDEAL,k+2)+'\n'+mx(GA_IDEAL[seg]||GA_IDEAL.geral,4,3).map(l=>'• '+l).join('\n'));
+ if(!kit)blocos.push(gaPick(['O QUE VEM NA EMBALAGEM','CONTEÚDO DA EMBALAGEM','VOCÊ RECEBE'],k+1)+'\n• 1x '+nomes[0]);
+ blocos.push([GA_FECHA.slice(0,3),GA_FECHA.slice(3,6),GA_FECHA.slice(6,9),GA_FECHA.slice(9)].map((g,i)=>gaPick(g,k+i)).slice(0,3).join('\n'));
  return blocos.join('\n\n').slice(0,50000);
 }
-
 const AN={kit:null,base:null,pid:0,listingId:null,modo:'novo',volta:'catalogo',tipo:'classico',motor:'lucro',lucro:30,preco:0,titulo:'',fotos:[],desc:'',enviando:0,faltando:[],atributos:{},atv:{},erro:'',busy:false,feito:null,status:''};
 const textoPuro=t=>String(t||'').replace(/<br\s*\/?>/gi,'\n').replace(/<\/p>/gi,'\n').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/[^\S\n]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim();
 const IMPOSTO_CHAVE='forboox_imposto_pct';
@@ -1748,10 +1790,10 @@ preparar(){
   ${sec(1,'foto','Fotos','A primeira é a capa, a que aparece na busca.','<div id="anFotos"></div>',`<span class="pill" id="anFotN">${AN.fotos.length} de 10</span>`)}
   ${sec(2,'texto','Título e descrição','Use as palavras que o comprador digitaria na busca.',`
    <label class="ppcampo"><span>Título <em id="anTn">${AN.titulo.length}/60</em></span><input id="anT" data-in="anT" maxlength="60" value="${esc(AN.titulo)}" placeholder="Ex.: Pincel Trincha 1 Polegada Cerdas Macias"></label>
-   ${AN.base?'<button type="button" class="gabtn" data-a="gaTitulo">✦ Gerar outro título</button>':''}
+   ${AN.base?'<button type="button" class="gabtn" data-a="gaTitulo">✦ Gerar outro título com IA</button>':''}
    ${pub?'<small class="ppnota">Depois da primeira venda o Mercado Livre pode travar o título.</small>':''}
    <label class="ppcampo" style="margin-top:14px"><span>Descrição <em id="anDn">${AN.desc.length.toLocaleString('pt-BR')}/50.000</em></span><textarea id="anD" data-in="anD" rows="9" maxlength="50000" placeholder="O que é o produto, medidas, material, o que vem na caixa…">${esc(AN.desc)}</textarea></label>
-   ${AN.base?'<button type="button" class="gabtn" data-a="gaDesc">✦ Gerar outra descrição</button>':''}
+   ${AN.base?'<button type="button" class="gabtn" data-a="gaDesc">✦ Gerar outra descrição com IA</button>':''}
    <small class="ppnota">Só texto: o Mercado Livre não aceita links, telefone nem e-mail.</small>`)}
  </div><aside class="ppcol ppside"><section class="card ppsec">
   <div class="ppsec-h"><span class="ppnum">3</span><div><h3>Preço e lucro</h3><p>Escolha quanto quer ganhar.</p></div></div>
