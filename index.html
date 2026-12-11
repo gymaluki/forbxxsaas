@@ -327,7 +327,10 @@ tr:hover>td{background:rgba(255,255,255,.02)}
 .kitinfo{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:12px;margin-bottom:16px;background:rgba(242,219,65,.07);border:1px solid rgba(242,219,65,.28);color:#e9e3b8;line-height:1.45}
 .pcard.nokit{border-color:rgba(242,219,65,.7);box-shadow:0 0 0 1px rgba(242,219,65,.45)}
 .kitbar{position:sticky;bottom:16px;margin:20px 72px 0 0;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 14px;border-radius:16px;background:rgba(16,20,28,.96);border:1px solid rgba(242,219,65,.35);box-shadow:0 18px 40px rgba(0,0,0,.45);backdrop-filter:blur(10px);z-index:15}
-.kitths{display:flex;gap:6px;flex:1;min-width:120px}.kitths img{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#fff}
+.kitths{display:flex;gap:6px;flex:1;min-width:120px;flex-wrap:wrap}.kitths img{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#fff}
+.kitth{position:relative;width:56px;height:56px;border-radius:12px;background:#fff;display:grid;place-items:center;color:#17120a;font-weight:800}.kitth img{width:56px!important;height:56px!important;border-radius:12px!important}.kitth i{position:absolute;right:-6px;bottom:-6px;font-style:normal;font-size:11px;font-weight:800;background:var(--g);color:#17120a;border-radius:999px;padding:2px 6px}
+.kitnums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;border-top:1px solid var(--line);padding-top:12px}.kitnums span{display:block;color:var(--mut);font-size:11.5px}.kitnums b{font-size:14px}
+.light .kitnums b{color:#10141c}
 .kitbar-t{display:grid;gap:2px}.kitbar-t span{color:var(--mut);font-size:12.5px}
 .kitlist{display:grid;gap:10px}
 .kitrow{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:12px;position:relative}
@@ -492,7 +495,7 @@ async function loadMl(){
  S.mlAcc=(a.data||[]).filter(x=>x.status!=='removida');S.dbAds=l.data||[];
  const c=S.chans.find(x=>x.k==='Mercado Livre');const at=S.mlAcc.find(x=>x.status==='ativa')||S.mlAcc[0];
  c.on=!!at;c.acc=at?(at.nickname||'Conta '+at.external_user_id)+(at.status==='ativa'?'':' (reconectar)'):'';
- if(S.logged&&['integ','anuncios','dashboard','pedidos','catalogo','revisao'].includes(S.screen))render();
+ if(S.logged&&['integ','anuncios','dashboard','pedidos','catalogo','revisao','kits'].includes(S.screen))render();
 }
 /* Status curto da conta do ML no cartão de Integrações. */
 function statusContaML(){
@@ -1639,7 +1642,7 @@ async function loadCatalog(){
   all.forEach(r=>CATALOG.push({id:r.id,name:r.name,cat:r.category||'Diversos',cost:+r.cost,stock:r.stock,img:r.image_url||'',off:r.indisponivel_no_fornecedor||!r.active}));
   S.catState='ok';loadMy();
  }catch(e){S.catState='erro';toast('Não foi possível carregar o catálogo')}
- if(S.logged&&['catalogo','dashboard','revisao'].includes(S.screen))render();
+ if(S.logged&&['catalogo','dashboard','revisao','kits'].includes(S.screen))render();
 }
 const SUP={sel:new Set(),mode:'seller',tab:'Novo',q:'',stock:[],orders:[],seq:1000,imp:null,prof:{emp:'',wpp:'',end:'',prazo:'1'}};
 const SST=['Novo','Em separação','Despachado','Entregue'];
@@ -1718,7 +1721,7 @@ ${SB?'':'<p style="text-align:center;font-size:12px;color:#657089;margin:22px 0 
 </form></main></div>`}
 
 /* ---------- SHELL ---------- */
-const NAV=[['',[['dashboard','Dashboard','M3 3h8v8H3zM13 3h8v5h-8zM13 11h8v10h-8zM3 14h8v7H3z'],['catalogo','Catálogo','M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8'],['anuncios','Meus Anúncios','M3 11v3l14 5V6zM17 9a3 3 0 0 1 0 6M6 14l1 5h3l-1-4'],['revisao','Revisão de Preços','M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM15 9l-6 6M9.5 9.5h.01M14.5 14.5h.01'],['pedidos','Pedidos','M2 3h3l2.5 12h11L21 7H6M9 20h.01M18 20h.01'],['financeiro','Financeiro','M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6'],['integ','Integrações','M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1'],['atend','Chamados','M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.9 4.9l4.2 4.2M14.9 14.9l4.2 4.2M19.1 4.9l-4.2 4.2M9.1 14.9l-4.2 4.2'],['config','Configurações','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z']]]];
+const NAV=[['',[['dashboard','Dashboard','M3 3h8v8H3zM13 3h8v5h-8zM13 11h8v10h-8zM3 14h8v7H3z'],['catalogo','Catálogo','M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8'],['anuncios','Meus Anúncios','M3 11v3l14 5V6zM17 9a3 3 0 0 1 0 6M6 14l1 5h3l-1-4'],['kits','Meus Kits','M7.5 4.3 12 2l4.5 2.3v5L12 11.6 7.5 9.3zM3 12.3 7.5 10l4.5 2.3v5L7.5 19.6 3 17.3zM12 12.3l4.5-2.3 4.5 2.3v5l-4.5 2.3-4.5-2.3z'],['revisao','Revisão de Preços','M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM15 9l-6 6M9.5 9.5h.01M14.5 14.5h.01'],['pedidos','Pedidos','M2 3h3l2.5 12h11L21 7H6M9 20h.01M18 20h.01'],['financeiro','Financeiro','M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6'],['integ','Integrações','M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1'],['atend','Chamados','M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.9 4.9l4.2 4.2M14.9 14.9l4.2 4.2M19.1 4.9l-4.2 4.2M9.1 14.9l-4.2 4.2'],['config','Configurações','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z']]]];
 const NAV_SUP_DB=[['',[['pedidos','Pedidos','M2 3h3l2.5 12h11L21 7H6M9 20h.01M18 20h.01'],['estoque','Estoque','M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8'],['devolucoes','Devoluções','M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11'],['flex','Flex','M1 6h13v10H1zM14 10h4l3 3v3h-7M6 19.5a1.5 1.5 0 1 0 0-.01M17 19.5a1.5 1.5 0 1 0 0-.01'],['config','Configurações','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z']]]];
 const NAV_SUP=[['',[['pedidos','Pedidos a separar','M2 3h3l2.5 12h11L21 7H6M9 20h.01M18 20h.01'],['estoque','Estoque','M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8'],['financeiro','Recebimentos',NAV[0][1][4][2]],NAV[0][1][6],NAV[0][1][7]]]];
 const TITLES={};NAV.forEach(g=>g[1].forEach(i=>TITLES[i[0]]=i[1]));
@@ -1887,6 +1890,24 @@ meus(){
  (S.my.length?`<div class="card tablewrap"><table><tr><th>PRODUTO</th><th>CUSTO</th><th>SEU PREÇO</th><th>MARGEM</th><th>LUCRO/UN.</th><th>ATIVO</th><th></th></tr>${rows}</table></div>`:`<div class="card muted">Você ainda não cadastrou nenhum produto. Vá ao catálogo e clique em “Cadastrar produto”.</div>`)},
 
 kits(){
+ if(SB){
+  if(!S.dbAds)return head('Meus Kits','Carregando…');
+  const ST={rascunho:['Rascunho','warn'],publicando:['Publicando…','warn'],publicado:['Publicado','ok'],erro:['Recusado','bad'],pausado:['Pausado','warn'],encerrado:['Encerrado','']};
+  const imp=anImpostoSalvo();
+  const ks=S.dbAds.filter(a=>Array.isArray(a.kit_itens)&&a.kit_itens.length);
+  const card=a=>{const its=a.kit_itens.map(k=>({p:prod(+k.product_id),q:Math.max(1,+k.qty||1)}));const ok=its.every(x=>x.p);
+   const custo=ok?its.reduce((t,x)=>t+x.p.cost*x.q,0):null;const kits=ok?Math.min(...its.map(x=>x.p.off?0:Math.floor(x.p.stock/x.q))):0;
+   const v=ok?TX.venda(+a.price,custo,{tipo:a.listing_type||'classico',rapido:!!a.frete_rapido&&+a.price<TX.GRATIS,imposto:imp}):null;
+   const s=a.pausado_sem_estoque_em?['Pausado: sem estoque','warn']:(ST[a.status]||[a.status,'']);
+   return `<div class="card kitcard"><div class="between" style="align-items:flex-start;gap:10px"><b style="font-size:15px;line-height:1.35">${esc(a.title)}</b><span class="pill ${s[1]}" style="flex:none">${s[0]}</span></div>
+   <div class="kitths" style="margin:14px 0">${its.map(x=>x.p?`<span class="kitth"><img src="${esc(x.p.img)}" alt="" title="${esc(x.p.name)}">${x.q>1?`<i>${x.q}x</i>`:''}</span>`:'<span class="kitth" title="Produto fora do catálogo">?</span>').join('')}</div>
+   <div class="muted" style="font-size:12.5px;line-height:1.5;margin-bottom:12px">${its.map(x=>x.q+'x '+esc(x.p?x.p.name:'produto fora do catálogo')).join('<br>')}</div>
+   <div class="kitnums"><div><span>Preço</span><b>${brl(+a.price)}</b></div><div><span>Custo</span><b>${custo!=null?brl(custo):'—'}</b></div><div><span>Lucro est.</span><b style="color:${v&&v.luc>0?'#3fd18f':'var(--bad)'}">${v?brl(v.luc):'—'}</b></div><div><span>Em estoque</span><b>${kits} kit${kits===1?'':'s'}</b></div></div>
+   ${a.last_error?`<div style="color:#ff8a80;font-size:12.5px;margin-top:10px">${esc(a.last_error)}</div>`:''}
+   <div class="row" style="margin-top:14px;flex-wrap:wrap">${['rascunho','erro'].includes(a.status)?`<button class="btn sm" data-a="pubAd" data-i="${a.id}">Publicar</button>`:''}${['rascunho','erro','publicado','pausado'].includes(a.status)?`<button class="btn ghost sm" data-a="editAd" data-i="${a.id}">Editar</button>`:''}${a.permalink?`<a class="btn ghost sm" href="${esc(a.permalink)}" target="_blank" rel="noopener">Ver no ML</a>`:''}${a.external_item_id?'':`<button class="btn ghost sm" data-a="rmAd" data-i="${a.id}">Excluir</button>`}</div></div>`};
+  return head('Meus Kits','Vários produtos do fornecedor num anúncio só. Ele separa e envia tudo junto.',`<button class="btn" data-a="kitNovo">${pico('caixa','#17120a',16)} Montar kit</button>`)+
+  (ks.length?`<div class="g2">${ks.map(card).join('')}</div>`:`<div class="card">${emptyBox('box','Nenhum kit ainda','Clique em “Montar kit”, escolha de 2 a 6 produtos no catálogo e publique tudo num anúncio só.')}<div style="text-align:center;margin-top:-30px;padding-bottom:30px"><button class="btn" data-a="kitNovo">Montar meu primeiro kit</button></div></div>`);
+ }
  return head('Meus Kits','Junte produtos em um único anúncio e aumente o ticket médio.',`<button class="btn" data-a="newKit">+ Novo kit</button>`)+
  (S.kits.length?`<div class="g2">${S.kits.map(k=>{const cost=k.pids.reduce((a,id)=>a+prod(id).cost,0);return `<div class="card"><div class="between"><b style="font-size:16px">${esc(k.name)}</b><button class="btn ghost sm" data-a="rmKit" data-k="${k.id}">Excluir</button></div><div class="row" style="margin:14px 0">${k.pids.map(id=>`<img src="${prod(id).img}" style="width:56px;height:56px;border-radius:8px;object-fit:cover;background:#fff">`).join('')}</div><div class="between muted"><span>Custo ${brl(cost)}</span><span>Preço <b style="color:#fff">${brl(k.price)}</b></span><span class="pill ok">Lucro ${brl(k.price-cost)}</span></div></div>`}).join('')}</div>`:`<div class="card muted">Nenhum kit criado ainda.</div>`)},
 
