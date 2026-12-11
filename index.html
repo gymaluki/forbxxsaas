@@ -471,12 +471,16 @@ async function doSignup(email,pw){
  if(!data.session)return {msg:'Conta criada. Abra o link que enviamos para '+email+' e depois entre.'};
  return roleOf(data.user.id);
 }
+/* Kit depende de campos novos no banco (migration 20261211000023_kits). Até eles
+   existirem, o painel esconde o kit e não pede esses campos, para não quebrar nada. */
+let KIT_OK=null;
+const kitPronto=()=>KIT_OK||(KIT_OK=SB?SB.from('orders').select('kit_descricao').limit(1).then(({error})=>{S.kitOk=!error;return S.kitOk}):Promise.resolve(false));
 function enter(r,email){
  if(SB&&r.role==='supplier'){location.replace('/fornecedor');return}
  AUTH.role=r.role;SUP.mode=r.role==='supplier'?'supplier':'seller';S.screen=r.role==='supplier'?'pedidos':'dashboard';
  S.user=email.split('@')[0]||'Minha loja';S.email=email;if(r.nome)S.profile.nome=r.nome;if(r.dce!==undefined)S.dce=r.dce;S.logged=true;render();
  loadCatalog();
- if(SB){loadMl();loadOrders();avisoRetornoMl();carregaChamados(true);carregaDevVendedor();if(SUP.mode==='supplier'){ptCarregar().then(conferirEnvios);cfgCarregar();ptVigiar()}}
+ if(SB){kitPronto().then(()=>{if(S.logged)render()});loadMl();loadOrders();avisoRetornoMl();carregaChamados(true);carregaDevVendedor();if(SUP.mode==='supplier'){ptCarregar().then(conferirEnvios);cfgCarregar();ptVigiar()}}
 }
 /* ---------- CATÁLOGO REAL (supplier_products, sincronizado da MS Digital) ----------
    O banco decide o que cada um vê: o vendedor só recebe produto ativo e
@@ -560,8 +564,9 @@ const ST_DB={novo:'Novo',em_separacao:'Em separação',despachado:'Despachado',e
 const ST_UI=Object.fromEntries(Object.entries(ST_DB).map(([k,v])=>[v,k]));
 async function loadOrders(){
  if(!SB)return;
+ const kit=await kitPronto();
  const {data,error}=await SB.from('orders')
-  .select('id,created_at,product_id,qty,buyer_name,total,cost,marketplace_fee,shipping_cost,profit,status,tracking_code,external_shipment_id,ml_substatus,ml_liberacao_em,ml_order_status,pago_em,recebimento_confirmado_em,comprovante_path,taxa_embalagem,marketplace,listing_id,ml_logistic_type,remetente_barrado_em,remetente_liberado_em,remetente_origem,supplier_products(name,sku),profiles(nome,loja,wpp),dce_emitida_em,dce_emitida_pelo_sistema,kit_descricao')
+  .select('id,created_at,product_id,qty,buyer_name,total,cost,marketplace_fee,shipping_cost,profit,status,tracking_code,external_shipment_id,ml_substatus,ml_liberacao_em,ml_order_status,pago_em,recebimento_confirmado_em,comprovante_path,taxa_embalagem,marketplace,listing_id,ml_logistic_type,remetente_barrado_em,remetente_liberado_em,remetente_origem,supplier_products(name,sku),profiles(nome,loja,wpp),dce_emitida_em,dce_emitida_pelo_sistema'+(kit?',kit_descricao':''))
   .order('created_at',{ascending:false}).limit(500);
  if(error){toast('Não foi possível carregar os pedidos');return}
  const hoje=new Date();hoje.setHours(0,0,0,0);
@@ -1566,7 +1571,7 @@ function anFaltou(lista){
 }
 function anPos(){anKitDesenha();anFotos();anAttr();anDesenha()}
 async function anGravar(c){
- const row={kit_itens:AN.kit?AN.kit.map(k=>({product_id:k.pid,qty:k.qty})):null,title:AN.titulo.trim(),price:c.preco,listing_type:AN.tipo,images:AN.fotos.slice(0,10),description:AN.desc.trim(),atributos:anAtributos(),frete_rapido:!!(AN.rapido&&c.preco<TX.GRATIS),updated_at:new Date().toISOString()};
+ const row={...(AN.kit?{kit_itens:AN.kit.map(k=>({product_id:k.pid,qty:k.qty}))}:{}),title:AN.titulo.trim(),price:c.preco,listing_type:AN.tipo,images:AN.fotos.slice(0,10),description:AN.desc.trim(),atributos:anAtributos(),frete_rapido:!!(AN.rapido&&c.preco<TX.GRATIS),updated_at:new Date().toISOString()};
  if(AN.listingId){
   if(AN.kit)row.product_id=AN.kit[0].pid;
   const up=await SB.from('listings').update(row).eq('id',AN.listingId).select('id');
@@ -1880,7 +1885,7 @@ catalogo(){
  if(S.catState==='loading'&&!CATALOG.length)return head('Catálogo de Produtos','Carregando os produtos do fornecedor…','')+'<div class="muted">Carregando…</div>';
  if(S.catState==='erro'&&!CATALOG.length)return head('Catálogo de Produtos','Não foi possível carregar o catálogo.','<button class="btn" data-a="catReload">Tentar de novo</button>');
  const cats=['Todos',...[...new Set(CATALOG.map(p=>p.cat))].sort((a,b)=>a.localeCompare(b,'pt'))];
- return head('Catálogo de Produtos',`<span id="catCount"></span> disponíveis`,SB?`<button class="btn ${S.kitModo?'':'ghost'}" data-a="kitModo">${pico('caixa',S.kitModo?'#17120a':'#fff',16)} ${S.kitModo?'Sair do modo kit':'Montar kit'}</button>`:'')+
+ return head('Catálogo de Produtos',`<span id="catCount"></span> disponíveis`,SB&&S.kitOk?`<button class="btn ${S.kitModo?'':'ghost'}" data-a="kitModo">${pico('caixa',S.kitModo?'#17120a':'#fff',16)} ${S.kitModo?'Sair do modo kit':'Montar kit'}</button>`:'')+
  (S.kitModo?`<div class="kitinfo">${pico('caixa','var(--g2)',18)}<span><b>Modo kit:</b> escolha de 2 a 6 produtos para vender juntos num anúncio só. O fornecedor separa e envia tudo no mesmo pacote.</span></div>`:'')+
  `<div class="row" style="margin-bottom:18px;flex-wrap:wrap"><input id="catQ" data-in="catQ" placeholder="Buscar produto…" value="${esc(S.catQ)}" style="max-width:300px"><div class="chips">${cats.map(c=>`<button class="chip ${S.catCat===c?'on':''}" data-a="catcat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div></div><div id="catGrid" class="gcards"></div><div id="kitBar"></div>`},
 
@@ -1891,7 +1896,8 @@ meus(){
 
 kits(){
  if(SB){
-  if(!S.dbAds)return head('Meus Kits','Carregando…');
+  if(!S.dbAds||S.kitOk==null)return head('Meus Kits','Carregando…');
+  if(!S.kitOk)return head('Meus Kits','Vários produtos do fornecedor num anúncio só.')+`<div class="card">${emptyBox('box','Kits em liberação','Essa função está sendo ativada. Em breve você monta kits aqui.')}</div>`;
   const ST={rascunho:['Rascunho','warn'],publicando:['Publicando…','warn'],publicado:['Publicado','ok'],erro:['Recusado','bad'],pausado:['Pausado','warn'],encerrado:['Encerrado','']};
   const imp=anImpostoSalvo();
   const ks=S.dbAds.filter(a=>Array.isArray(a.kit_itens)&&a.kit_itens.length);
@@ -1938,7 +1944,7 @@ anuncios(){
   const rows=S.dbAds.filter(a=>S.adF!=='kits'||ehKit(a)).map(a=>{const p=prod(a.product_id)||{img:'',name:''};const s=a.pausado_sem_estoque_em?['Pausado: sem estoque no fornecedor','warn']:(ST[a.status]||[a.status,'']);return `<tr><td><div class="row"><img src="${esc(p.img)}" style="width:40px;height:40px;border-radius:8px;object-fit:cover;background:#fff"><span style="max-width:340px">${Array.isArray(a.kit_itens)&&a.kit_itens.length?`<span class="pill info" style="margin-right:6px">Kit · ${a.kit_itens.length} produtos</span>`:''}${esc(a.title)}${a.last_error?`<br><span style="color:#ff8a80;font-size:12.5px">${esc(a.last_error)}</span>`:''}</span></div></td><td>${brl(+a.price)}</td><td><span class="pill ${s[1]}">${s[0]}</span></td><td class="row">${['rascunho','erro'].includes(a.status)?`<button class="btn sm" data-a="pubAd" data-i="${a.id}">Publicar</button>`:''}${['rascunho','erro','publicado','pausado'].includes(a.status)?`<button class="btn ghost sm" data-a="editAd" data-i="${a.id}">Editar</button>`:''}${a.permalink?`<a class="btn ghost sm" href="${esc(a.permalink)}" target="_blank" rel="noopener">Ver no ML</a>`:''}${a.external_item_id?'':`<button class="btn ghost sm" data-a="rmAd" data-i="${a.id}">Excluir</button>`}</td></tr>`}).join('');
   return head('Meus Anúncios','Anúncios do Mercado Livre: gere o rascunho e publique.',`<button class="btn" data-a="newAd">✦ Gerar anúncio</button>`)+
   (S.mlAcc.length?'':`<div class="warnbox" style="margin-bottom:14px"><div>Conecte sua conta do Mercado Livre em <a href="#" data-a="go" data-s="integ" style="color:#F2DB41">Integrações</a> para publicar.</div></div>`)+
-  `<div class="chips" style="margin-bottom:14px">${[['todos','Todos',S.dbAds.length],['kits','Meus kits',nk]].map(([k,t,n])=>`<button class="chip ${(S.adF||'todos')===k?'on':''}" data-a="adF" data-f="${k}">${t}<small>${n}</small></button>`).join('')}<button class="chip" data-a="kitNovo">+ Montar kit</button></div>
+  `<div class="chips" style="margin-bottom:14px">${[['todos','Todos',S.dbAds.length],['kits','Meus kits',nk]].map(([k,t,n])=>`<button class="chip ${(S.adF||'todos')===k?'on':''}" data-a="adF" data-f="${k}">${t}<small>${n}</small></button>`).join('')}${S.kitOk?'<button class="chip" data-a="kitNovo">+ Montar kit</button>':''}</div>
   <div class="card tablewrap">${rows?`<table><tr><th>ANÚNCIO</th><th>PREÇO</th><th>STATUS</th><th></th></tr>${rows}</table>`:`<span class="muted">${S.adF==='kits'?'Nenhum kit ainda. Use "+ Montar kit" para juntar produtos num anúncio só.':'Nenhum anúncio ainda.'}</span>`}</div>`}
  const rows=S.ads.map(a=>`<tr><td><div class="row"><img src="${prod(a.pid).img}" style="width:40px;height:40px;border-radius:8px;object-fit:cover;background:#fff"><span style="max-width:340px">${esc(a.title)}</span></div></td><td>${a.ch}</td><td><span class="pill ${a.st==='Publicado'?'ok':'warn'}">${a.st}</span></td><td class="row">${a.st!=='Publicado'?`<button class="btn sm" data-a="pubAd" data-i="${a.id}">Publicar</button>`:''}<button class="btn ghost sm" data-a="rmAd" data-i="${a.id}">Excluir</button></td></tr>`).join('');
  return head('Meus Anúncios','Anúncios prontos gerados com IA para cada canal.',`<button class="btn" data-a="newAd">✦ Gerar anúncio com IA</button>`)+
