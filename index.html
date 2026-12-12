@@ -475,12 +475,22 @@ async function doSignup(email,pw){
    coluna nova no banco. Na venda, o servidor desdobra o kit em um pedido por
    produto para o fornecedor (api/_lib/ml/pedidos.js). */
 const kitDe=a=>{const k=Array.isArray(a&&a.kit_itens)&&a.kit_itens.length?a.kit_itens:(a&&a.atributos&&Array.isArray(a.atributos._kit)?a.atributos._kit:null);return k&&k.length>=2?k:null};
+/* Painel de demonstração (para gravar aula): só as contas desta lista veem,
+   em Configurações, a opção de definir os números do Dashboard. Os números
+   ficam no próprio login (auth user_metadata.painel_demo), sem tabela nova. */
+const DEMO_CONTAS=['colaushopp@gmail.com'];
+const demoPode=()=>DEMO_CONTAS.includes(String(S.email||'').toLowerCase());
+const DM={v:null,ed:null};
+async function demoCarregar(){if(!SB||!demoPode())return;const {data}=await SB.auth.getUser();DM.v=data?.user?.user_metadata?.painel_demo||null;DM.ed=null;if(['dashboard','config'].includes(S.screen))render()}
+const demoNum=x=>{let t=String(x||'').replace(/[^\d,.-]/g,'');if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');const n=parseFloat(t);return isFinite(n)?n:0};
+const demoLinhas=x=>String(x||'').split('\n').map(l=>l.split('|').map(c=>c.trim())).filter(c=>c[0]);
+const demoOn=()=>demoPode()&&DM.v&&DM.v.on;
 function enter(r,email){
  if(SB&&r.role==='supplier'){location.replace('/fornecedor');return}
  AUTH.role=r.role;SUP.mode=r.role==='supplier'?'supplier':'seller';S.screen=r.role==='supplier'?'pedidos':'dashboard';
  S.user=email.split('@')[0]||'Minha loja';S.email=email;if(r.nome)S.profile.nome=r.nome;if(r.dce!==undefined)S.dce=r.dce;S.logged=true;render();
  loadCatalog();
- if(SB){loadMl();loadOrders();avisoRetornoMl();carregaChamados(true);carregaDevVendedor();if(SUP.mode==='supplier'){ptCarregar().then(conferirEnvios);cfgCarregar();ptVigiar()}}
+ if(SB){demoCarregar();loadMl();loadOrders();avisoRetornoMl();carregaChamados(true);carregaDevVendedor();if(SUP.mode==='supplier'){ptCarregar().then(conferirEnvios);cfgCarregar();ptVigiar()}}
 }
 /* ---------- CATÁLOGO REAL (supplier_products, sincronizado da MS Digital) ----------
    O banco decide o que cada um vê: o vendedor só recebe produto ativo e
@@ -1835,17 +1845,20 @@ preparar(){
 dashboard(){
  const today=S.orders.filter(o=>o.off===0&&o.st!=='Cancelado');
  const fat=today.reduce((a,o)=>a+o.val,0);
- const sep=S.orders.filter(o=>o.st==='Em separação').length, desp=S.orders.filter(o=>o.st==='Despachado').length;
- const series=SERIES.concat([today.length]);
+ const dm=demoOn()?DM.v:null;
+ const sep=dm?demoNum(dm.sep):S.orders.filter(o=>o.st==='Em separação').length, desp=dm?demoNum(dm.desp):S.orders.filter(o=>o.st==='Despachado').length;
+ const dmSerie=dm?String(dm.serie||'').split(/[\s;,]+/).filter(Boolean).map(demoNum):[];
+ const nHoje=dm?demoNum(dm.pedidos):today.length, fatHoje=dm?demoNum(dm.fat):fat;
+ const series=dmSerie.length>=2?dmSerie:SERIES.concat([nHoje]);
  const W=1000,H=200,mx=Math.max(...series)+4;
  const pts=series.map((v,i)=>[i*(W/(series.length-1)),H-(v/mx)*H]);
  const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(0)+' '+p[1].toFixed(0)).join(' ');
  const labels=series.map((_,i)=>fdate(series.length-1-i));
  const stat=(l,v,d,c)=>`<div class="card stat"><div class="between"><span class="l">${l}</span><span class="ico" style="background:${c||'rgba(242,219,65,.14)'}">${ico(d)}</span></div><div class="v">${v}</div></div>`;
- const recent=S.orders.slice().sort((a,b)=>b.id-a.id).slice(0,6).map(o=>`<tr><td>#${o.id}</td><td>${esc(nomeDoPedido(o).slice(0,34))}…</td><td>${o.ch}</td><td>${brl(o.val)}</td><td>${stPill(o.st)}</td></tr>`).join('');
- const low=CATALOG.filter(p=>p.stock<=10&&myOf(p.id));
+ const recent=dm?demoLinhas(dm.lista).slice(0,10).map((c,i)=>`<tr><td>#${2000014870153+i*317}</td><td>${esc(c[0].slice(0,34))}${c[0].length>34?'…':''}</td><td>${esc(c[1]||'Mercado Livre')}</td><td>${brl(demoNum(c[2]))}</td><td>${stPill(esc(c[3]||'Novo'))}</td></tr>`).join(''):S.orders.slice().sort((a,b)=>b.id-a.id).slice(0,6).map(o=>`<tr><td>#${o.id}</td><td>${esc(nomeDoPedido(o).slice(0,34))}…</td><td>${o.ch}</td><td>${brl(o.val)}</td><td>${stPill(o.st)}</td></tr>`).join('');
+ const low=dm?demoLinhas(dm.estoque).map(c=>({name:c[0],stock:demoNum(c[1])})):CATALOG.filter(p=>p.stock<=10&&myOf(p.id));
  return head('Dashboard','Visão geral da sua operação hoje.',`<button class="btn" data-a="go" data-s="catalogo">+ Cadastrar produto</button>`)+
- `<div class="g4">${stat('Pedidos Hoje',today.length,D.cart)}${stat('Faturamento Hoje',brl(fat),D.dollar)}${stat('Em Separação',sep,D.box)}${stat('Despachados',desp,D.truck)}</div>
+ `<div class="g4">${stat('Pedidos Hoje',nHoje,D.cart)}${stat('Faturamento Hoje',brl(fatHoje),D.dollar)}${stat('Em Separação',sep,D.box)}${stat('Despachados',desp,D.truck)}</div>
  <div class="card" style="margin-top:14px"><b style="font-size:16px">Desempenho de Vendas</b><div class="muted" style="font-size:11px;letter-spacing:1.2px;margin:10px 0 8px">PEDIDOS POR DIA</div>
  <svg viewBox="0 0 ${W} ${H+10}" style="width:100%;height:auto;display:block"><defs><linearGradient id="fa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2DB41" stop-opacity=".45"/><stop offset="1" stop-color="#F2DB41" stop-opacity=".02"/></linearGradient></defs>
  <path d="${line} L${W} ${H} L0 ${H} Z" fill="url(#fa)"/><path d="${line}" fill="none" stroke="#F2DB41" stroke-width="3" stroke-linejoin="round"/></svg>
@@ -1854,8 +1867,8 @@ dashboard(){
  <div class="card"><div class="between" style="margin-bottom:8px"><b>Últimos pedidos</b><a href="#" data-a="go" data-s="pedidos" style="color:var(--g2);font-size:13px">Ver todos</a></div><div class="tablewrap"><table><tr><th>PEDIDO</th><th>PRODUTO</th><th>CANAL</th><th>VALOR</th><th>STATUS</th></tr>${recent}</table></div></div>
  <div class="card"><b>Atenção</b><div style="margin-top:12px;display:grid;gap:10px">
  ${low.length?low.map(p=>`<div class="between"><span>${esc(p.name.slice(0,36))}…</span><span class="pill bad">Estoque baixo: ${p.stock}</span></div>`).join(''):'<span class="muted">Nenhum alerta de estoque.</span>'}
- <div class="between"><span>${S.tickets.filter(t=>t.open).length} atendimentos abertos</span><button class="btn ghost sm" data-a="go" data-s="atend">Abrir</button></div>
- <div class="between"><span>${S.chans.filter(c=>!c.on).length} canais não conectados</span><button class="btn ghost sm" data-a="go" data-s="integ">Conectar</button></div></div></div></div>`},
+ <div class="between"><span>${dm?demoNum(dm.atend):S.tickets.filter(t=>t.open).length} atendimentos abertos</span><button class="btn ghost sm" data-a="go" data-s="atend">Abrir</button></div>
+ <div class="between"><span>${dm?demoNum(dm.canais):S.chans.filter(c=>!c.on).length} canais não conectados</span><button class="btn ghost sm" data-a="go" data-s="integ">Conectar</button></div></div></div></div>`},
 
 /* Revisão de Preços: o custo do fornecedor muda (sincroniza 2x por dia) e o
    preço do anúncio fica parado. Aqui o vendedor vê quem passou a dar prejuízo
@@ -2013,7 +2026,7 @@ config(){
  <div class="card"><b style="font-size:19px">Plano atual</b><div class="between" style="margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:16px;flex-wrap:wrap;gap:12px"><div><b style="color:#fff">${S.plan.k==='anual'?'Plano anual':'Plano mensal'}</b><div class="muted" style="font-size:13px">Próxima renovação: ${S.plan.renew}</div></div><div class="row"><span class="pill ok">Em dia</span></div></div></div>
  <div class="card"><b style="font-size:19px">Aparência</b><div class="between" style="margin-top:16px"><div><b style="color:#fff">Modo escuro</b><div class="muted">Alternar entre tema claro e escuro</div></div><button class="tgl ${S.light?'':'on'}" data-a="theme" aria-label="Modo escuro"><i></i></button></div></div>
  <div class="card"><div class="row" style="gap:12px">${ico(IC.share,'#F2DB41',22)}<b style="font-size:19px">Programa de afiliados</b></div><p class="muted" style="margin:10px 0 16px">Indique a Forboox e ganhe comissão por cada assinatura que vier do seu link.</p><div style="border:1px solid var(--line);border-radius:12px;padding:24px;text-align:center"><b style="color:#fff">Quer divulgar a Forboox?</b><p class="muted" style="margin:8px auto 14px;max-width:420px;line-height:1.5">Peça para entrar no programa. A gente responde e, se aceitar, prepara o seu link de divulgação.</p>${S.aff?'<span class="pill warn">Pedido em análise</span>':'<button class="btn" data-a="affReq">Pedir para participar</button>'}</div></div>
- ${AUTH.role==='admin'?`<div class="card"><b style="font-size:19px">Área do dono</b><p class="muted" style="margin:8px 0 16px">Visível só para você.</p><button class="btn ghost" data-a="mode">Ver como fornecedor</button></div>`:''}</div>`},
+ ${demoPode()?demoCard():''}${AUTH.role==='admin'?`<div class="card"><b style="font-size:19px">Área do dono</b><p class="muted" style="margin:8px 0 16px">Visível só para você.</p><button class="btn ghost" data-a="mode">Ver como fornecedor</button></div>`:''}</div>`},
 
 
 
@@ -2137,7 +2150,22 @@ config(){
 };
 
 /* ---------- AÇÕES ---------- */
+function demoCard(){
+ if(!DM.ed){const v=DM.v||{};const fat=S.orders.filter(o=>o.off===0&&o.st!=='Cancelado').reduce((a,o)=>a+o.val,0);
+  DM.ed={on:!!v.on,pedidos:v.pedidos??'',fat:v.fat??'',sep:v.sep??'',desp:v.desp??'',serie:v.serie??'',lista:v.lista??'',estoque:v.estoque??'',atend:v.atend??'',canais:v.canais??''};if(!DM.ed.fat&&fat)DM.ed.fat=fat.toFixed(2).replace('.',',')}
+ const E=DM.ed,inp=(k,t,ph)=>`<label class="ppcampo"><span>${t}</span><input data-in="dm" data-k="${k}" value="${esc(E[k])}" placeholder="${esc(ph)}"></label>`,
+ ta=(k,t,ph,r)=>`<label class="ppcampo" style="margin-top:12px"><span>${t}</span><textarea data-in="dm" data-k="${k}" rows="${r}" placeholder="${esc(ph)}">${esc(E[k])}</textarea></label>`;
+ return `<div class="card"><div class="between" style="flex-wrap:wrap;gap:10px"><div><b style="font-size:19px">Painel de demonstração</b><p class="muted" style="margin:8px 0 0;line-height:1.55">Defina os números que aparecem no Dashboard desta conta, para gravar aulas. Desligado, o Dashboard volta a mostrar os dados reais.</p></div>
+ <button class="btn ${E.on?'':'ghost'}" data-a="demoTog">${E.on?'Ligado':'Desligado'}</button></div>
+ <div class="g2" style="gap:12px;margin-top:16px">${inp('pedidos','Pedidos hoje','Ex.: 37')}${inp('fat','Faturamento hoje (R$)','Ex.: 4.870,90')}${inp('sep','Em separação','Ex.: 12')}${inp('desp','Despachados','Ex.: 25')}${inp('atend','Atendimentos abertos','Ex.: 2')}${inp('canais','Canais não conectados','Ex.: 0')}</div>
+ ${ta('serie','Gráfico — pedidos por dia (do mais antigo até hoje, separados por vírgula)','Ex.: 8, 12, 10, 15, 18, 14, 22, 25, 21, 28, 30, 33, 37',2)}
+ ${ta('lista','Últimos pedidos — um por linha: produto | canal | valor | status','Lanterna Tática Recarregável | Mercado Livre | 89,90 | Despachado\nKit 3 Panos de Microfibra | Mercado Livre | 39,90 | Em separação',5)}
+ ${ta('estoque','Alertas de estoque — um por linha: produto | quantidade (deixe vazio para nenhum)','Balança Digital de Cozinha | 4',2)}
+ <small class="ppnota">Status aceitos: Novo, Em separação, Despachado, Entregue, Cancelado, Devolvido.</small>
+ <div class="row" style="gap:8px;margin-top:14px"><button class="btn" data-a="demoSalvar">Salvar painel</button><button class="btn ghost" data-a="go" data-s="dashboard">Ver Dashboard</button></div></div>`}
 const A={
+ demoTog(){if(!DM.ed)return;DM.ed.on=!DM.ed.on;render()},
+ async demoSalvar(){if(!SB||!demoPode()||!DM.ed)return;const v={...DM.ed};const {error}=await SB.auth.updateUser({data:{painel_demo:v}});if(error){toast('Não foi possível salvar: '+error.message);return}DM.v=v;toast(v.on?'Painel salvo e ligado':'Painel salvo (desligado)');render()},
  mode(){if(AUTH.role!=='admin')return;SUP.mode=SUP.mode==='supplier'?'seller':'supplier';S.screen=SUP.mode==='supplier'?'pedidos':'dashboard';S.menu=false;S.tk=null;render();scrollTo(0,0);if(SUP.mode==='supplier'&&SB){ptCarregar().then(conferirEnvios);cfgCarregar();ptVigiar()}ptTitulo()},
  ptAba(d){PT.aba=d.f;PT.pag='todos';PT.sel=new Set();render();const a=PT_ABAS.find(x=>x.id===d.f);const alvo=a&&PT.lista.filter(a.m).find(o=>!ptCanc(o)&&+o.respostas_nao_lidas>0);if(alvo)setTimeout(()=>{const el=document.getElementById('pedido-'+alvo.id);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},50)},
  ptPag(d){PT.pag=PT.pag===d.f?'todos':d.f;ptDesenha()},
@@ -2198,7 +2226,7 @@ const A={
  menu(){S.menu=!S.menu;render()},
  login(){S.logged=true;S.user=S.user||'Minha loja';render()},
  authMode(){AUTH.mode=AUTH.mode==='signup'?'login':'signup';render()},
- logout(){if(SB){SB.auth.signOut();S.my=[];S.orders=[];SUP.orders=[];S.dbAds=null;S.mlAcc=[];S.contaML=null;S.forn=null;S.pend=null;S.chs=null;S.devs=null;S.codHoje=null;DV.lista=null;DV.achadas=null;EQ.lista=null;EQ.busca="";FX.lista=null;FX.obs={};S.flex=null;S.endForn=null;EQ.filtro="todos";EQ.novo=false;PT.lista=[];PT.estado='nada';PT.conhecidos=null;PT.novos=0;PT.cfg=null;PT.cfgEstado='nada'}S.logged=false;AUTH.role='seller';SUP.mode='seller';S.screen='dashboard';S.tk=null;render();if(window.name==='embed')parent.postMessage('axion-close','*')},
+ logout(){DM.v=null;DM.ed=null;if(SB){SB.auth.signOut();S.my=[];S.orders=[];SUP.orders=[];S.dbAds=null;S.mlAcc=[];S.contaML=null;S.forn=null;S.pend=null;S.chs=null;S.devs=null;S.codHoje=null;DV.lista=null;DV.achadas=null;EQ.lista=null;EQ.busca="";FX.lista=null;FX.obs={};S.flex=null;S.endForn=null;EQ.filtro="todos";EQ.novo=false;PT.lista=[];PT.estado='nada';PT.conhecidos=null;PT.novos=0;PT.cfg=null;PT.cfgEstado='nada'}S.logged=false;AUTH.role='seller';SUP.mode='seller';S.screen='dashboard';S.tk=null;render();if(window.name==='embed')parent.postMessage('axion-close','*')},
  back(){parent.postMessage('axion-close','*')},
  mbg(d,e){if(e.target.classList.contains('modalbg'))closeModal()},
  close(){closeModal()},
@@ -2332,6 +2360,7 @@ document.addEventListener('input',e=>{
  const t=e.target;const k=t.dataset.in;if(!k)return;
  if(k==='anT'){AN.titulo=t.value;const n=$('#anTn');if(n)n.textContent=t.value.length+'/60'}
  if(k==='dvBusca'){DV.busca=t.value}
+ if(k==='dm'&&DM.ed){DM.ed[t.dataset.k]=t.value}
  if(k==='fxObs'){FX.obs[t.dataset.i]=t.value}
  if(k==='eqBusca'){EQ.busca=t.value;EQ.todos=false;const l=$('#eqLista');if(l)l.innerHTML=eqLinhas()}
  if(k==='cfg'){PT.form[t.dataset.k]=t.value;if(t.dataset.k==='chave_pix'){const f=pixFormatar(PT.form.pixTipo,t.value),el=$('#cfgPixFinal');if(el)el.innerHTML=f?'Vai ser guardada assim: <b style="color:#fff;font-family:ui-monospace,monospace">'+esc(f)+'</b>':''}}
