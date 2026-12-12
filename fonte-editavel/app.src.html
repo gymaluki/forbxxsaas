@@ -418,6 +418,16 @@ tr:hover>td{background:rgba(255,255,255,.02)}
 .qzop .go{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:13.5px;font-weight:700;color:#F2DB41}
 .qzop .go svg{transition:transform .2s}
 .qzop:hover .go svg{transform:translateX(3px)}
+.navtag{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:999px;font-style:normal;font-size:8.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;vertical-align:2px;line-height:1.4;color:#17120a;background:linear-gradient(160deg,#FAE97F,#D9B21E)}
+.navlbl:has(.navtag){white-space:nowrap}
+/* guia "faça isso agora" da etapa 1 */
+.qzguia{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.qzguia span{display:inline-flex;align-items:center;gap:8px;padding:5px 13px 5px 5px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.015);font-size:13px;color:var(--mut);transition:all .25s}
+.qzguia i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11.5px;font-weight:800;background:rgba(255,255,255,.06);color:var(--mut)}
+.qzguia span.on{border-color:rgba(242,219,65,.5);background:rgba(242,219,65,.09);color:#fff;font-weight:600}
+.qzguia span.on i{background:linear-gradient(160deg,#FAE97F,#D9B21E);color:#17120a}
+.qzguia span.ok{color:#cfd5df}
+.qzguia span.ok i{background:rgba(63,209,143,.16);color:#3fd18f}
 /* topo: título, progresso e as 3 etapas */
 .qztop{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:2px 0 18px}
 .qztop .t{display:flex;align-items:center;gap:14px;min-width:0}
@@ -434,6 +444,9 @@ tr:hover>td{background:rgba(255,255,255,.02)}
 .qzetapa .tx{min-width:0}
 .qzetapa em{display:block;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:#3b404a}
 .qzetapa b{display:block;font-size:18px;letter-spacing:-.3px;margin-top:3px;color:#4b515c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qzetapa small{display:block;font-size:12px;color:#3b404a;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qzetapa.agora small{color:rgba(255,255,255,.62)}
+.qzetapa.feito small{color:var(--mut2)}
 .qzetapa.agora{border-color:rgba(242,219,65,.55);background:linear-gradient(120deg,rgba(242,219,65,.2),rgba(242,219,65,.05) 75%);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 16px 44px rgba(242,219,65,.08)}
 .qzetapa.agora .n{border-color:transparent;color:#17120a;background:linear-gradient(160deg,#FAE97F,#D9B21E);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 22px rgba(242,219,65,.32)}
 .qzetapa.agora em{color:#F2DB41}
@@ -460,7 +473,7 @@ tr:hover>td{background:rgba(255,255,255,.02)}
 .qzcat:hover{border-color:rgba(242,219,65,.45);background:rgba(242,219,65,.045);transform:translateY(-2px)}
 .qzcat .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:rgba(242,219,65,.09);border:1px solid rgba(242,219,65,.2);flex:none}
 .qzcat b{display:block;font-size:14px;line-height:1.25}
-.qzcat small{display:block;color:var(--mut2);font-size:12px;margin-top:3px}
+.qzcat small{display:block;color:var(--mut);font-size:12.5px;margin-top:3px}
 .qzcat .seta{margin-left:auto;opacity:.35;transition:opacity .2s,transform .2s;flex:none}
 .qzcat:hover .seta{opacity:1;transform:translateX(2px)}
 /* filtros e produtos */
@@ -484,7 +497,7 @@ tr:hover>td{background:rgba(255,255,255,.02)}
 .qzpc .panun{left:8px;right:auto}
 .qzpc .cp{display:flex;flex-direction:column;gap:6px;flex:1;padding:12px 14px 14px}
 .qzpc .nm{font-size:13.5px;font-weight:700;line-height:1.3;min-height:35px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.qzpc .mt{font-size:12px;color:var(--mut2)}
+.qzpc .mt{font-size:12px;color:var(--mut)}
 .qzpc .lu{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:auto;padding-top:10px;border-top:1px dashed rgba(255,255,255,.08)}
 .qzpc .lu span{font-size:11.5px;color:var(--mut2)}
 .qzpc .lu strong{font-size:15px;color:#3fd18f;white-space:nowrap}
@@ -502,8 +515,9 @@ tr:hover>td{background:rgba(255,255,255,.02)}
 .qzcard{min-width:0;border-radius:18px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.018);padding:20px}
 .qzcard-h{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 .qzcard-h .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(242,219,65,.09);border:1px solid rgba(242,219,65,.2);flex:none}
-.qzcard-h b{display:block;font-size:15px}
-.qzcard-h small{display:block;color:var(--mut2);font-size:12px;margin-top:2px;line-height:1.4}
+.qzcard-h .ps{display:block;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#F2DB41;margin-bottom:2px}
+.qzcard-h b{display:block;font-size:16px}
+.qzcard-h small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px;line-height:1.4}
 .qzcard-h .dir{margin-left:auto;flex:none}
 .qzcard input:not([type=file]),.qzcard textarea{padding:13px 14px;border-radius:12px;font-size:14.5px}
 .qzcard textarea{resize:vertical;line-height:1.6}
@@ -526,7 +540,7 @@ tr:hover>td{background:rgba(255,255,255,.02)}
 .qzdep{min-width:0;padding:16px;border-radius:16px;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.015)}
 .qzdep .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(242,219,65,.09);border:1px solid rgba(242,219,65,.2)}
 .qzdep b{display:block;font-size:13.5px;margin-top:12px}
-.qzdep p{margin:4px 0 0;color:var(--mut2);font-size:12px;line-height:1.5}
+.qzdep p{margin:4px 0 0;color:var(--mut);font-size:12.5px;line-height:1.5}
 /* barra de ação fixa */
 .qzbar{position:sticky;bottom:16px;z-index:15;display:flex;align-items:center;justify-content:space-between;gap:16px;margin:18px 0 -44px;padding:12px 12px 12px 14px;border-radius:20px;border:1px solid rgba(255,255,255,.1);background:rgba(14,18,25,.84);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);box-shadow:0 20px 50px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05)}
 .qzbar .info{display:flex;align-items:center;gap:12px;min-width:0}
@@ -547,13 +561,13 @@ tr:hover>td{background:rgba(255,255,255,.02)}
 .qzbar .btn.pplg{width:auto;margin:0;padding:0 24px}
 body:has(.qzbar) .fab{bottom:104px}
 @media(max-width:980px){.qzcols{grid-template-columns:1fr}.qzlado{position:static}.qzdepois{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.qzops{grid-template-columns:1fr}.qzop .ilu{height:180px}.qztop h2{font-size:18px}.qzlogo{width:40px;height:40px;border-radius:12px}.qzacoes .qzlbl{display:none}.qzlink{padding:0 11px}.qzetapas{gap:8px;margin-bottom:16px}.qzetapa{flex-direction:column;align-items:flex-start;gap:10px;padding:12px}.qzetapa .n{width:34px;height:34px;border-radius:11px;font-size:14px}.qzetapa em{font-size:9px;letter-spacing:.18em}.qzetapa b{font-size:14px}.qzpalco{padding:22px 16px;border-radius:20px}.qzh{font-size:23px}.qzcats{grid-template-columns:1fr}.qzgradeP{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.qzpc .cp{padding:10px 11px 12px}.qzpc .lu{flex-direction:column;align-items:flex-start;gap:2px}.qzbar{bottom:10px;padding:10px;gap:10px;border-radius:18px}.qzbar .tx b{max-width:150px}.qzbar .btn{height:46px;padding:0 14px}.qzbar .btn.pplg{padding:0 16px}.qzbar .qzlbl{display:none}.qzthumbs img{width:38px;height:38px}.qzbar .vl strong{font-size:20px}.qzbar .vl span{display:none}.qzdepois{grid-template-columns:1fr 1fr}.qzprev img{width:72px;height:72px}}
+@media(max-width:700px){.qzops{grid-template-columns:1fr}.qzop .ilu{height:180px}.qztop h2{font-size:18px}.qzlogo{width:40px;height:40px;border-radius:12px}.qzacoes .qzlbl{display:none}.qzlink{padding:0 11px}.qzetapas{gap:8px;margin-bottom:16px}.qzetapa{flex-direction:column;align-items:flex-start;gap:10px;padding:12px}.qzetapa .n{width:34px;height:34px;border-radius:11px;font-size:14px}.qzetapa em{font-size:9px;letter-spacing:.18em}.qzetapa b{font-size:14px}.qzetapa small{display:none}.qzguia{gap:6px}.qzguia span{font-size:12px;padding:4px 10px 4px 4px}.qzguia i{width:20px;height:20px;font-size:10.5px}.qzpalco{padding:22px 16px;border-radius:20px}.qzh{font-size:23px}.qzcats{grid-template-columns:1fr}.qzgradeP{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.qzpc .cp{padding:10px 11px 12px}.qzpc .lu{flex-direction:column;align-items:flex-start;gap:2px}.qzbar{bottom:10px;padding:10px;gap:10px;border-radius:18px}.qzbar .tx b{max-width:150px}.qzbar .btn{height:46px;padding:0 14px}.qzbar .btn.pplg{padding:0 16px}.qzbar .qzlbl{display:none}.qzthumbs img{width:38px;height:38px}.qzbar .vl strong{font-size:20px}.qzbar .vl span{display:none}.qzdepois{grid-template-columns:1fr 1fr}.qzprev img{width:72px;height:72px}}
 @media(max-width:700px){.qzbar{flex-direction:column;align-items:stretch;gap:10px;margin-bottom:-50px}.qzbar .tx b{max-width:none}.qzbar .bt{width:100%}.qzbar .bt .btn:last-child{flex:1}.qzbar .vl span{display:inline}.qzseg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.qzseg::-webkit-scrollbar{display:none}.qzseg button{flex:none;white-space:nowrap;padding:7px 11px}body:has(.qzbar) .fab{bottom:160px}}
 .light .qzshine{background:linear-gradient(100deg,#C9A800,#9C8200);-webkit-background-clip:text;background-clip:text}
 .light .qzlink,.light .qzdica b{color:#10141c!important}
 .light .qzetapa{border-color:rgba(10,15,25,.08);background:#fff}
 .light .qzetapa .n{border-color:rgba(10,15,25,.12);color:#a3a9b4}
-.light .qzetapa:not(.agora):not(.feito) em,.light .qzetapa:not(.agora):not(.feito) b{color:#a3a9b4!important}
+.light .qzetapa:not(.agora):not(.feito) em,.light .qzetapa:not(.agora):not(.feito) b,.light .qzetapa:not(.agora):not(.feito) small{color:#a3a9b4!important}.light .qzetapa.agora small{color:#5d6573}
 .light .qzetapa.agora{background:linear-gradient(120deg,rgba(242,219,65,.34),rgba(242,219,65,.1) 75%)}
 .light .qzetapa.agora em,.light .qzetapa.feito em,.light .qzop .go{color:#8a7400}
 .light .qzetapa.feito .n svg{stroke:#8a7400}
@@ -568,7 +582,7 @@ body:has(.qzbar) .fab{bottom:104px}
 .light .qzthumbs img{border-color:#fff}
 .light .qzpc .lu{border-top-color:rgba(10,15,25,.1)}
 .light .qzetapa.agora .n{color:#17120a!important}
-.light .qzop{border-color:rgba(10,15,25,.09);background:#fff}.light .qzop .ilu{background:radial-gradient(70% 90% at 50% 100%,rgba(242,219,65,.26),transparent 70%),#f6f7f9}.light .qzop .ilu::before{background-image:radial-gradient(rgba(10,15,25,.09) 1px,transparent 1px)}.light .qzop .mock,.light .qzop .pilha .f{box-shadow:0 14px 30px rgba(10,15,25,.16)}.light .qzop .tp em{border-color:rgba(10,15,25,.14)}
+.light .qzop{border-color:rgba(10,15,25,.09);background:#fff}.light .qzop .ilu{background:radial-gradient(70% 90% at 50% 100%,rgba(242,219,65,.26),transparent 70%),#f6f7f9}.light .qzop .ilu::before{background-image:radial-gradient(rgba(10,15,25,.09) 1px,transparent 1px)}.light .qzop .mock,.light .qzop .pilha .f{box-shadow:0 14px 30px rgba(10,15,25,.16)}.light .qzop .tp em{border-color:rgba(10,15,25,.14)}.light .qzcard-h .ps{color:#8a7400}.light .qzguia span{border-color:rgba(10,15,25,.12)}.light .qzguia span.on{color:#10141c}.light .qzguia span.ok{color:#3a4252}.light .qzguia i{background:rgba(10,15,25,.06)}
 .light .qzcard .pptipo{border-color:rgba(10,15,25,.14)}.light .qzcard .ppatalhos button{color:#3a4252;border-color:rgba(10,15,25,.18)}.light .qzcard .ppatalhos button.on{color:#6b5a00;border-color:var(--g)}.light .qzcard .ppres span,.light .qzcard .ppres em{color:#12924f}
 </style>
 </head>
@@ -1824,7 +1838,7 @@ async function anSalvar(publicar){
    em etapas: escolhe o tipo (anúncio ou kit) → 1 Produto → 2 Anúncio →
    3 Publicar. AN.volta==='publicar' marca que o anúncio em edição é do quiz. */
 const QZ={tipo:null,etapa:0,cat:'',busca:'',ord:'lucro',sel:[],lim:24,montado:'',abrindo:false,anim:true};
-const QZ_ETAPAS=['Produto','Anúncio','Publicar'];
+const QZ_ETAPAS=['Produto','Anúncio','Publicar'],QZ_ETAPAS_SUB=['Escolha o que vender','Título, fotos e descrição','Preço e publicação'];
 const QZ_NOME={'Utilidades P Lar':'Utilidades para o Lar','Beleza & Cuidados Pe...':'Beleza e Cuidados Pessoais','Acessórios para Veíc...':'Acessórios para Veículos'};
 const qzCatNome=c=>QZ_NOME[c]||String(c||'').replace(/\.\.\.$/,'');
 const QZ_ICO={
@@ -1871,6 +1885,7 @@ function qzLista(){
  const el=$('#qzLista');if(!el)return;
  const q=QZ.busca.trim(),cnt=$('#qzCnt'),kit=QZ.tipo==='kit',lista=!!(QZ.cat||q),h=$('#qzH'),pp=$('#qzP');
  if(h)h.innerHTML=lista?(kit?'Monte o seu <span class="qzshine">kit</span>':'Escolha o <span class="qzshine">produto</span>'):'Qual é o seu <span class="qzshine">nicho</span>?';
+ const g=$('#qzGuia');if(g){const ok=kit?QZ.sel.length>=2:QZ.sel.length===1,ag=ok?2:lista?1:0;[...g.children].forEach((x,i)=>{x.className=i<ag?'ok':i===ag?'on':'';x.firstChild.textContent=i<ag?'✓':String(i+1)})}
  if(pp)pp.textContent=lista?(kit?'Marque de 2 a 6 produtos. Dá para misturar categorias: troque a categoria e continue marcando.':'O lucro de cada produto é uma estimativa vendendo no Clássico com 30% de margem. Na etapa 3 você define o seu.'):'Escolha a categoria do que você quer vender ou busque direto pelo nome do produto.';
  if(!lista){
   const cats={};CATALOG.forEach(p=>{if(qzDisp(p))cats[p.cat]=(cats[p.cat]||0)+1});
@@ -1896,7 +1911,7 @@ function qzPos(){
 /* Mantém a prévia e a barra em dia quando o título muda. */
 function qzTitulo(){const pv=$('#qzPvT');if(pv)pv.textContent=AN.titulo||'Seu título aparece aqui';const bt=$('#qzBarT');if(bt)bt.textContent=AN.titulo}
 const qzBar=(info,bt)=>`<div class="qzbar"><div class="info">${info}</div><div class="bt">${bt}</div></div>`;
-const qzCardH=(ic,t,d,dir)=>`<div class="qzcard-h"><span class="ic">${ico(ic,'#F2DB41',17)}</span><div style="min-width:0"><b>${t}</b><small>${d}</small></div>${dir?`<div class="dir">${dir}</div>`:''}</div>`;
+const qzCardH=(ic,t,d,dir,n)=>`<div class="qzcard-h"><span class="ic">${ico(ic,'#F2DB41',17)}</span><div style="min-width:0">${n?`<em class="ps">Passo ${n}</em>`:''}<b>${t}</b><small>${d}</small></div>${dir?`<div class="dir">${dir}</div>`:''}</div>`;
 const qzPrevia=c=>`<div class="qzprev"><img id="qzPvImg" src="${esc(AN.fotos[0]||'')}" alt=""><div style="min-width:0"><div class="tt" id="qzPvT">${esc(AN.titulo||'Seu título aparece aqui')}</div><div class="pr" id="qzPvP">${c&&c.preco>0?brl(c.preco):'—'}</div><div class="fg" id="qzPvF">${c&&c.preco>=TX.GRATIS?'Frete grátis':''}</div></div></div>`;
 
 /* ---------- MEUS PRODUTOS (tabela meus_produtos) ---------- */
@@ -2014,14 +2029,14 @@ ${SB?'':'<p style="text-align:center;font-size:12px;color:#657089;margin:22px 0 
 </form></main></div>`}
 
 /* ---------- SHELL ---------- */
-const NAV=[['',[['dashboard','Dashboard','M3 3h8v8H3zM13 3h8v5h-8zM13 11h8v10h-8zM3 14h8v7H3z'],['catalogo','Catálogo','M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8'],['publicar','Publicar Anúncio','M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2M14 4c3-1 6-1 6-1s0 3-1 6l-6 6-5-5zM9 10l-4 1-2 3 4 1M14 15l-1 4 3 2 1-4'],['anuncios','Meus Anúncios','M3 11v3l14 5V6zM17 9a3 3 0 0 1 0 6M6 14l1 5h3l-1-4'],['kits','Meus Kits','M7.5 4.3 12 2l4.5 2.3v5L12 11.6 7.5 9.3zM3 12.3 7.5 10l4.5 2.3v5L7.5 19.6 3 17.3zM12 12.3l4.5-2.3 4.5 2.3v5l-4.5 2.3-4.5-2.3z'],['revisao','Revisão de Preços','M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM15 9l-6 6M9.5 9.5h.01M14.5 14.5h.01'],['pedidos','Pedidos','M2 3h3l2.5 12h11L21 7H6M9 20h.01M18 20h.01'],['financeiro','Financeiro','M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6'],['integ','Integrações','M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1'],['atend','Chamados','M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.9 4.9l4.2 4.2M14.9 14.9l4.2 4.2M19.1 4.9l-4.2 4.2M9.1 14.9l-4.2 4.2'],['config','Configurações','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z']]]];
+const NAV=[['',[['dashboard','Dashboard','M3 3h8v8H3zM13 3h8v5h-8zM13 11h8v10h-8zM3 14h8v7H3z'],['catalogo','Catálogo','M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8'],['publicar','Publicar Anúncio','M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2M14 4c3-1 6-1 6-1s0 3-1 6l-6 6-5-5zM9 10l-4 1-2 3 4 1M14 15l-1 4 3 2 1-4','Quiz'],['anuncios','Meus Anúncios','M3 11v3l14 5V6zM17 9a3 3 0 0 1 0 6M6 14l1 5h3l-1-4'],['kits','Meus Kits','M7.5 4.3 12 2l4.5 2.3v5L12 11.6 7.5 9.3zM3 12.3 7.5 10l4.5 2.3v5L7.5 19.6 3 17.3zM12 12.3l4.5-2.3 4.5 2.3v5l-4.5 2.3-4.5-2.3z'],['revisao','Revisão de Preços','M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM15 9l-6 6M9.5 9.5h.01M14.5 14.5h.01'],['pedidos','Pedidos','M2 3h3l2.5 12h11L21 7H6M9 20h.01M18 20h.01'],['financeiro','Financeiro','M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6'],['integ','Integrações','M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1'],['atend','Chamados','M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.9 4.9l4.2 4.2M14.9 14.9l4.2 4.2M19.1 4.9l-4.2 4.2M9.1 14.9l-4.2 4.2'],['config','Configurações','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z']]]];
 const NAV_SUP_DB=[['',[['pedidos','Pedidos','M2 3h3l2.5 12h11L21 7H6M9 20h.01M18 20h.01'],['estoque','Estoque','M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8'],['devolucoes','Devoluções','M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11'],['flex','Flex','M1 6h13v10H1zM14 10h4l3 3v3h-7M6 19.5a1.5 1.5 0 1 0 0-.01M17 19.5a1.5 1.5 0 1 0 0-.01'],['config','Configurações','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z']]]];
 const NAV_SUP=[['',[['pedidos','Pedidos a separar','M2 3h3l2.5 12h11L21 7H6M9 20h.01M18 20h.01'],['estoque','Estoque','M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8'],['financeiro','Recebimentos',NAV[0][1][4][2]],NAV[0][1][6],NAV[0][1][7]]]];
 const TITLES={};NAV.forEach(g=>g[1].forEach(i=>TITLES[i[0]]=i[1]));
 function shell(){
  const sup=SUP.mode==='supplier';
  const NAVX=sup?(SB?NAV_SUP_DB:NAV_SUP):(AUTH.role==='admin'&&SB?[[NAV[0][0],NAV[0][1].concat([['fornecedores','Fornecedores','M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8']])]]:NAV);
- const side=NAVX.map(g=>(g[0]?`<div class="nav-h">${g[0]}</div>`:"")+g[1].map(i=>`<button class="nav ${S.screen===i[0]?'on':''}" data-a="go" data-s="${i[0]}" title="${i[1]}"><span style="display:flex;align-items:center;gap:12px">${ico(i[2],S.screen===i[0]?'#F2DB41':'#a9b2c3',19)}<span class="navlbl">${i[1]}</span></span></button>`).join('')).join('');
+ const side=NAVX.map(g=>(g[0]?`<div class="nav-h">${g[0]}</div>`:"")+g[1].map(i=>`<button class="nav ${S.screen===i[0]?'on':''}" data-a="go" data-s="${i[0]}" title="${i[1]}"><span style="display:flex;align-items:center;gap:12px">${ico(i[2],S.screen===i[0]?'#F2DB41':'#a9b2c3',19)}<span class="navlbl">${i[1]}${i[3]?`<em class="navtag">${i[3]}</em>`:''}</span></span></button>`).join('')).join('');
  const open=sup&&SB?PT.lista.filter(o=>!o.cancelado&&o.status==='novo').length:(sup?SUP.orders:S.orders).filter(o=>o.st==='Novo').length;
  return `<div style="display:flex;min-height:100vh">
 <aside id="side" class="${S.menu?'open':''} ${S.navC?'navc':''}"><div class="logo"><img class="lgfull" src="__logo2__" alt="Forboox"><img class="lgmark" src="__simbolo__" alt="Forboox"></div>${side}</aside>
@@ -2094,10 +2109,10 @@ publicar(){
  if(QZ.etapa>0&&(AN.volta!=='publicar'||!prod(AN.pid))){QZ.etapa=0;QZ.montado=''}
  const anim=QZ.anim?' qzanim':'',seta=ico('M5 12h14M13 6l6 6-6 6','#17120a',16),volta=ico('M19 12H5M11 18l-6-6 6-6','currentColor',16);
  const kit=QZ.tipo==='kit',e=QZ.tipo?QZ.etapa:-1;
- const topo=`<div class="qztop"><div class="t"><span class="qzlogo">${ico(kit?PI.caixa:PI.foguete,'#17120a',21)}</span><div style="min-width:0"><div class="qzeye">Forboox Publicador</div><h2>${!QZ.tipo?'Publicar no':kit?'Novo kit no':'Novo anúncio no'} <span class="qzshine">Mercado Livre</span></h2></div></div>
+ const topo=`<div class="qztop"><div class="t"><span class="qzlogo">${ico(kit?PI.caixa:PI.foguete,'#17120a',21)}</span><div style="min-width:0"><div class="qzeye">Quiz de anúncio · Mercado Livre</div><h2>${!QZ.tipo?'Publicar anúncio com <span class="qzshine">quiz</span>':kit?'Novo kit no <span class="qzshine">Mercado Livre</span>':'Novo anúncio no <span class="qzshine">Mercado Livre</span>'}</h2></div></div>
   ${QZ.tipo?`<div class="qzacoes"><button class="qzlink" data-a="qzTrocaTipo" title="Trocar entre anúncio e kit">${ico('M4 7h13l-3-3M20 17H7l3 3','currentColor',15)}<span class="qzlbl">Trocar tipo</span></button>${e>0?`<button class="qzlink" data-a="qzReiniciar" title="Recomeçar do zero">${ico('M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5','currentColor',15)}<span class="qzlbl">Recomeçar</span></button>`:''}</div>`:''}</div>
   <div class="qztrilho"><i style="width:${e<0?0:[34,67,100][e]}%"></i></div>
-  <div class="qzetapas">${QZ_ETAPAS.map((t,i)=>`<button class="qzetapa ${i<e?'feito':i===e?'agora':''}" ${i<e?`data-a="qzIr" data-i="${i}" title="Voltar para esta etapa"`:'tabindex="-1"'}><span class="n">${i<e?ico(PI.ok,'#F2DB41',19):i+1}</span><span class="tx"><em>Etapa ${i+1}</em><b>${t}</b></span></button>`).join('')}</div>`;
+  <div class="qzetapas">${QZ_ETAPAS.map((t,i)=>`<button class="qzetapa ${i<e?'feito':i===e?'agora':''}" ${i<e?`data-a="qzIr" data-i="${i}" title="Voltar para esta etapa"`:'tabindex="-1"'}><span class="n">${i<e?ico(PI.ok,'#F2DB41',19):i+1}</span><span class="tx"><em>Etapa ${i+1}</em><b>${t}</b><small>${QZ_ETAPAS_SUB[i]}</small></span></button>`).join('')}</div>`;
  if(!QZ.tipo){
   // Fotos reais do catálogo nas ilustrações de cada formato.
   const fs=CATALOG.filter(p=>qzDisp(p)&&p.img).slice(0,3).map(p=>p.img),f=i=>fs[i%Math.max(fs.length,1)]?`<img src="${esc(fs[i%fs.length])}" alt="">`:'';
@@ -2109,7 +2124,7 @@ publicar(){
  let corpo='',barra='';
  if(e===0){
   const sel=QZ.sel.map(prod).filter(Boolean),ok=kit?sel.length>=2:sel.length===1,custo=sel.reduce((a,p)=>a+p.cost,0);
-  corpo=`<div class="qzcab"><h3 class="qzh" id="qzH"></h3><p class="qzp" id="qzP"></p></div>
+  corpo=`<div class="qzcab"><h3 class="qzh" id="qzH"></h3><p class="qzp" id="qzP"></p><div class="qzguia" id="qzGuia">${['Escolha a categoria',kit?'Marque de 2 a 6 produtos':'Toque no produto','Clique em Continuar'].map((t,i)=>`<span><i>${i+1}</i>${t}</span>`).join('')}</div></div>
   <div class="qzcmd">${ico(IC.search,'var(--mut)',18)}<input id="qzBusca" data-in="qzBusca" value="${esc(QZ.busca)}" placeholder="${QZ.cat?'Buscar em '+esc(qzCatNome(QZ.cat))+'…':'Buscar produto… (ex.: fone, lanterna, pincel)'}" autocomplete="off"><span class="qzcnt" id="qzCnt"></span></div>
   ${kit&&sel.length?`<div class="qznokit"><span class="qzeye">No kit · ${sel.length} de 6</span>${sel.map(p=>`<span class="qzmini"><img src="${esc(p.img)}" alt=""><i>${esc(p.name)}</i><button data-a="qzSel" data-p="${p.id}" aria-label="Tirar do kit">${ico(PI.x,'currentColor',11)}</button></span>`).join('')}</div>`:''}
   <div id="qzLista"></div>`;
@@ -2121,15 +2136,15 @@ publicar(){
   corpo=`<div class="qzcab"><h3 class="qzh">Monte o seu <span class="qzshine">anúncio</span></h3><p class="qzp">Já deixamos tudo pronto a partir do catálogo do fornecedor. Ajuste o que quiser.</p></div>
   ${AN.kit?'<section id="anKit" class="qzcard qzkitc"></section>':''}
   <div class="qzcols"><div class="qzcol">
-   <div class="qzcard">${qzCardH(PI.texto,'Título','Use as palavras que o comprador digita na busca.',`<span class="pill" id="anTn">${AN.titulo.length}/60</span>`)}
+   <div class="qzcard">${qzCardH(PI.texto,'Título','Use as palavras que o comprador digita na busca.',`<span class="pill" id="anTn">${AN.titulo.length}/60</span>`,1)}
     <input id="anT" data-in="anT" maxlength="60" value="${esc(AN.titulo)}" placeholder="Ex.: Pincel Trincha 1 Polegada Cerdas Macias">
     ${AN.base?'<button type="button" class="gabtn" data-a="gaTitulo">✦ Gerar outro título com IA</button>':''}</div>
-   <div class="qzcard">${qzCardH(PI.dados,'Descrição','Só texto: o Mercado Livre não aceita links, telefone nem e-mail.',`<span class="pill" id="anDn">${AN.desc.length.toLocaleString('pt-BR')}/50.000</span>`)}
+   <div class="qzcard">${qzCardH(PI.dados,'Descrição','Só texto: o Mercado Livre não aceita links, telefone nem e-mail.',`<span class="pill" id="anDn">${AN.desc.length.toLocaleString('pt-BR')}/50.000</span>`,2)}
     <textarea id="anD" data-in="anD" rows="13" maxlength="50000" placeholder="O que é o produto, medidas, material, o que vem na caixa…">${esc(AN.desc)}</textarea>
     ${AN.base?'<button type="button" class="gabtn" data-a="gaDesc">✦ Gerar outra descrição com IA</button>':''}</div>
   </div><div class="qzcol qzlado">
-   <div class="qzcard">${qzCardH(PI.foto,'Fotos','A primeira é a capa, a que aparece na busca.',`<span class="pill" id="anFotN">${AN.fotos.length} de 10</span>`)}<div id="anFotos"></div></div>
-   <div class="qzcard">${qzCardH(PI.star,'Prévia na busca','Assim o comprador vê o seu anúncio.','')}${qzPrevia(c)}</div>
+   <div class="qzcard">${qzCardH(PI.foto,'Fotos','A primeira é a capa, a que aparece na busca.',`<span class="pill" id="anFotN">${AN.fotos.length} de 10</span>`,3)}<div id="anFotos"></div></div>
+   <div class="qzcard">${qzCardH(PI.star,'Confira a prévia','Assim o comprador vê o seu anúncio na busca.','',4)}${qzPrevia(c)}</div>
   </div></div>`;
   barra=qzBar(`<div class="qzthumbs"><img id="qzBarImg" src="${esc(AN.fotos[0]||'')}" alt=""></div><div class="tx"><b id="qzBarT">${esc(AN.titulo)}</b><small>${c&&c.preco>0?`Preço sugerido ${brl(c.preco)} · você ganha <strong>${brl(c.luc)}</strong>`:'O preço você ajusta na próxima etapa'}</small></div>`,
    `<button class="btn ghost" data-a="qzVoltar">${volta}<span class="qzlbl">Voltar</span></button><button class="btn" data-a="qzAvancar">Continuar ${seta}</button>`);
@@ -2143,16 +2158,16 @@ publicar(){
   ${!conta?`<div class="ppaviso grande">${pico('alerta','#ffbf80',18)}<span>Conecte sua conta do Mercado Livre em <a data-a="go" data-s="integ" style="text-decoration:underline;cursor:pointer">Integrações</a> para publicar. Enquanto isso, dá para salvar como rascunho.</span></div>`:''}
   <section id="anAttr" class="qzcard ppatt" style="display:none;margin-bottom:18px"></section>
   <div class="qzcols"><div class="qzcol">
-   <div class="qzcard">${qzCardH(PI.star,'Tipo de anúncio','Muda a comissão e como o anúncio aparece.','')}
+   <div class="qzcard">${qzCardH(PI.star,'Tipo de anúncio','Muda a comissão e como o anúncio aparece.','',1)}
     <div class="pptipos">${[['classico','Clássico','Comissão menor'],['premium','Premium','Parcelado sem juros']].map(([k,n,d])=>`<button class="pptipo" data-a="anTipo" data-t="${k}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>
     <div class="qzdica">${ico('M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z','#F2DB41',15)}<span><b>Dica de ouro:</b> comece no Clássico com 25% a 30% de lucro. Quando as vendas engrenarem, teste o Premium: ele mostra o parcelamento sem juros e costuma vender mais.</span></div></div>
-   <div class="qzcard">${qzCardH(PI.preco,'Quanto você quer ganhar','Escolha um atalho ou digite o preço ou o lucro.','')}
+   <div class="qzcard">${qzCardH(PI.preco,'Quanto você quer ganhar','Escolha um atalho ou digite o preço ou o lucro.','',2)}
     <div class="ppatalhos"><span>Lucro rápido</span>${[15,20,30,40].map(v=>`<button data-a="anAtalho" data-v="${v}">${v}%</button>`).join('')}</div>
     <div class="pp3"><label class="ppcampo"><span>Preço de venda</span><div class="ppgrupo"><em>R$</em><input id="anP" data-in="anP" inputmode="decimal" value="${AN.motor==='preco'&&AN.preco?AN.preco.toFixed(2).replace('.',','):''}"></div></label><label class="ppcampo"><span>Lucro</span><div class="ppgrupo"><input id="anL" data-in="anL" inputmode="decimal" value="${AN.motor==='lucro'?AN.lucro:''}"><em>%</em></div></label><label class="ppcampo"><span>Imposto</span><div class="ppgrupo"><input id="anI" data-in="anI" inputmode="decimal" value="${String(AN.imposto).replace('.',',')}"><em>%</em></div></label></div>
     <div class="ppcampo" style="margin-top:14px"><span>Frete</span><div id="anFrete"></div></div></div>
   </div><div class="qzcol qzlado">
-   <div class="qzcard">${qzCardH(PI.dados,'Resumo da venda','O que sobra para você em cada venda.','')}<div id="anCalc"></div><small class="ppnota" id="anNota"></small></div>
-   <div class="qzcard">${qzCardH(PI.foto,'Prévia na busca','Assim o comprador vê o seu anúncio.','')}${qzPrevia(c)}</div>
+   <div class="qzcard">${qzCardH(PI.dados,'Confira o resumo','O que sobra para você em cada venda.','',3)}<div id="anCalc"></div><small class="ppnota" id="anNota"></small></div>
+   <div class="qzcard">${qzCardH(PI.foto,'Prévia na busca','Assim o comprador vê o seu anúncio, já com o preço.','')}${qzPrevia(c)}</div>
    <button class="btn ghost" id="anRas" data-a="anRas" style="width:100%;height:46px">Salvar como rascunho</button>
   </div></div>
   <div class="qzsub">${ico(PI.foguete,'#F2DB41',16)} Depois que você publica</div>
