@@ -384,25 +384,40 @@ tr:hover>td{background:rgba(255,255,255,.02)}
 @keyframes qzentra{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes qzsobe{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .qzanim{animation:qzentra .45s cubic-bezier(.22,1,.36,1) both}
-/* escolha do tipo */
-.qzbadge{display:inline-flex;align-items:center;gap:8px;font-size:10.5px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--g2);border:1px solid rgba(242,219,65,.32);background:rgba(242,219,65,.07);border-radius:999px;padding:7px 14px}
-.qzhero{text-align:center;margin:10px auto 38px;max-width:660px}
-.qzhero h2{font-size:46px;line-height:1.05;letter-spacing:-1.4px;font-weight:800;margin:22px 0 0}
-.qzhero p{color:var(--mut);font-size:15px;line-height:1.6;margin:14px auto 0;max-width:520px}
-.qzkinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:18px;max-width:880px;margin:0 auto}
-.qzkind{position:relative;display:block;width:100%;text-align:left;cursor:pointer;color:inherit;padding:24px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0) 160px),var(--card);transition:border-color .2s,transform .2s,box-shadow .2s;animation:qzsobe .45s both}
-.qzkind:nth-child(2){animation-delay:.08s}
-.qzkind:hover{border-color:rgba(242,219,65,.55);transform:translateY(-3px);box-shadow:0 18px 50px rgba(0,0,0,.35),0 0 0 1px rgba(242,219,65,.18)}
-.qzkind h3{font-size:24px;letter-spacing:-.5px;margin:22px 0 0}
-.qzkind p{color:var(--mut);font-size:14px;line-height:1.55;margin:8px 0 0}
-.qzkind ul{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
-.qzkind li{display:flex;align-items:center;gap:10px;font-size:13.5px;color:#e7e9ee}
-.qzck{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgba(242,219,65,.14);border:1px solid rgba(242,219,65,.4);flex:none}
-.qzgo{margin-top:22px;display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 16px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.02);font-weight:700;font-size:14px;transition:background .2s}
-.qzkind:hover .qzgo{background:rgba(242,219,65,.08)}
-.qzgo i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#F2DB41,#DDC120)}
-.qzicb{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(242,219,65,.08);border:1px solid rgba(242,219,65,.28);flex:none}
-.qztag{font-size:9.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--g2);border:1px solid rgba(242,219,65,.3);border-radius:999px;padding:5px 11px}
+/* escolha do tipo: cada formato com a sua ilustração */
+.qzops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.qzop{display:flex;flex-direction:column;min-width:0;padding:0;border-radius:20px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.018);color:inherit;text-align:left;cursor:pointer;overflow:hidden;transition:border-color .25s,transform .25s,box-shadow .25s;animation:qzsobe .45s both}
+.qzop:nth-child(2){animation-delay:.08s}
+.qzop:hover{border-color:rgba(242,219,65,.5);transform:translateY(-3px);box-shadow:0 22px 50px rgba(0,0,0,.4),0 0 0 1px rgba(242,219,65,.15)}
+.qzop .ilu{position:relative;display:grid;place-items:center;height:210px;margin:8px 8px 0;border-radius:14px;background:radial-gradient(70% 90% at 50% 100%,rgba(242,219,65,.16),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008));overflow:hidden}
+.qzop .ilu::before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px);background-size:16px 16px;-webkit-mask-image:radial-gradient(70% 70% at 50% 50%,#000,transparent);mask-image:radial-gradient(70% 70% at 50% 50%,#000,transparent)}
+.qzop .mock{position:relative;display:flex;gap:12px;align-items:center;width:260px;padding:12px;border-radius:14px;background:#fff;box-shadow:0 18px 40px rgba(0,0,0,.45);transition:transform .4s cubic-bezier(.22,1,.36,1)}
+.qzop:hover .mock{transform:translateY(-6px) rotate(-1.5deg)}
+.qzop .mock .ft{width:86px;height:86px;border-radius:10px;background:#eef0f3;overflow:hidden;flex:none}
+.qzop .mock .ft img,.qzop .pilha img{width:100%;height:100%;object-fit:contain;display:block}
+.qzop .mock .ln{flex:1;display:grid;gap:7px}
+.qzop .mock .ln i{display:block;height:8px;border-radius:4px;background:#e3e6eb}
+.qzop .mock .ln i.c{width:72%}
+.qzop .mock .ln b{display:block;height:14px;width:58%;border-radius:5px;background:linear-gradient(90deg,#E2C02A,#F7E36A);margin-top:4px}
+.qzop .mock .ln s{display:block;height:7px;width:44%;border-radius:4px;background:#bdebd2}
+.qzop .pilha{position:relative;width:250px;height:136px}
+.qzop .pilha .f{position:absolute;top:8px;left:50%;width:110px;height:110px;margin-left:-55px;border-radius:14px;background:#fff;border:3px solid #fff;box-shadow:0 16px 34px rgba(0,0,0,.45);overflow:hidden;transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.qzop .pilha .f1{transform:translateX(-64px) rotate(-9deg)}
+.qzop .pilha .f3{transform:translateX(64px) rotate(9deg)}
+.qzop .pilha .f2{z-index:2}
+.qzop:hover .pilha .f1{transform:translateX(-78px) rotate(-12deg)}
+.qzop:hover .pilha .f3{transform:translateX(78px) rotate(12deg)}
+.qzop:hover .pilha .f2{transform:translateY(-6px)}
+.qzop .soma{position:absolute;z-index:3;left:50%;bottom:-4px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:linear-gradient(160deg,#FAE97F,#D9B21E);color:#17120a;font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 20px rgba(242,219,65,.35);white-space:nowrap}
+.qzop .cp{display:flex;flex-direction:column;gap:8px;padding:18px 20px 20px}
+.qzop .tp{display:flex;align-items:center;gap:10px}
+.qzop .tp .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:rgba(242,219,65,.09);border:1px solid rgba(242,219,65,.2);flex:none}
+.qzop .tp b{font-size:19px;letter-spacing:-.4px}
+.qzop .tp em{margin-left:auto;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:5px 10px;white-space:nowrap}
+.qzop .ds{color:var(--mut);font-size:13.5px;line-height:1.55}
+.qzop .go{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:13.5px;font-weight:700;color:#F2DB41}
+.qzop .go svg{transition:transform .2s}
+.qzop:hover .go svg{transform:translateX(3px)}
 /* topo: título, progresso e as 3 etapas */
 .qztop{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:2px 0 18px}
 .qztop .t{display:flex;align-items:center;gap:14px;min-width:0}
@@ -532,15 +547,15 @@ tr:hover>td{background:rgba(255,255,255,.02)}
 .qzbar .btn.pplg{width:auto;margin:0;padding:0 24px}
 body:has(.qzbar) .fab{bottom:104px}
 @media(max-width:980px){.qzcols{grid-template-columns:1fr}.qzlado{position:static}.qzdepois{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.qzhero h2{font-size:34px}.qztop h2{font-size:18px}.qzlogo{width:40px;height:40px;border-radius:12px}.qzacoes .qzlbl{display:none}.qzlink{padding:0 11px}.qzetapas{gap:8px;margin-bottom:16px}.qzetapa{flex-direction:column;align-items:flex-start;gap:10px;padding:12px}.qzetapa .n{width:34px;height:34px;border-radius:11px;font-size:14px}.qzetapa em{font-size:9px;letter-spacing:.18em}.qzetapa b{font-size:14px}.qzpalco{padding:22px 16px;border-radius:20px}.qzh{font-size:23px}.qzcats{grid-template-columns:1fr}.qzgradeP{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.qzpc .cp{padding:10px 11px 12px}.qzpc .lu{flex-direction:column;align-items:flex-start;gap:2px}.qzbar{bottom:10px;padding:10px;gap:10px;border-radius:18px}.qzbar .tx b{max-width:150px}.qzbar .btn{height:46px;padding:0 14px}.qzbar .btn.pplg{padding:0 16px}.qzbar .qzlbl{display:none}.qzthumbs img{width:38px;height:38px}.qzbar .vl strong{font-size:20px}.qzbar .vl span{display:none}.qzdepois{grid-template-columns:1fr 1fr}.qzprev img{width:72px;height:72px}}
+@media(max-width:700px){.qzops{grid-template-columns:1fr}.qzop .ilu{height:180px}.qztop h2{font-size:18px}.qzlogo{width:40px;height:40px;border-radius:12px}.qzacoes .qzlbl{display:none}.qzlink{padding:0 11px}.qzetapas{gap:8px;margin-bottom:16px}.qzetapa{flex-direction:column;align-items:flex-start;gap:10px;padding:12px}.qzetapa .n{width:34px;height:34px;border-radius:11px;font-size:14px}.qzetapa em{font-size:9px;letter-spacing:.18em}.qzetapa b{font-size:14px}.qzpalco{padding:22px 16px;border-radius:20px}.qzh{font-size:23px}.qzcats{grid-template-columns:1fr}.qzgradeP{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.qzpc .cp{padding:10px 11px 12px}.qzpc .lu{flex-direction:column;align-items:flex-start;gap:2px}.qzbar{bottom:10px;padding:10px;gap:10px;border-radius:18px}.qzbar .tx b{max-width:150px}.qzbar .btn{height:46px;padding:0 14px}.qzbar .btn.pplg{padding:0 16px}.qzbar .qzlbl{display:none}.qzthumbs img{width:38px;height:38px}.qzbar .vl strong{font-size:20px}.qzbar .vl span{display:none}.qzdepois{grid-template-columns:1fr 1fr}.qzprev img{width:72px;height:72px}}
 @media(max-width:700px){.qzbar{flex-direction:column;align-items:stretch;gap:10px;margin-bottom:-50px}.qzbar .tx b{max-width:none}.qzbar .bt{width:100%}.qzbar .bt .btn:last-child{flex:1}.qzbar .vl span{display:inline}.qzseg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.qzseg::-webkit-scrollbar{display:none}.qzseg button{flex:none;white-space:nowrap;padding:7px 11px}body:has(.qzbar) .fab{bottom:160px}}
 .light .qzshine{background:linear-gradient(100deg,#C9A800,#9C8200);-webkit-background-clip:text;background-clip:text}
-.light .qzkind li,.light .qzlink,.light .qzdica b{color:#10141c!important}
+.light .qzlink,.light .qzdica b{color:#10141c!important}
 .light .qzetapa{border-color:rgba(10,15,25,.08);background:#fff}
 .light .qzetapa .n{border-color:rgba(10,15,25,.12);color:#a3a9b4}
 .light .qzetapa:not(.agora):not(.feito) em,.light .qzetapa:not(.agora):not(.feito) b{color:#a3a9b4!important}
 .light .qzetapa.agora{background:linear-gradient(120deg,rgba(242,219,65,.34),rgba(242,219,65,.1) 75%)}
-.light .qzetapa.agora em,.light .qzetapa.feito em,.light .qzbadge,.light .qztag{color:#8a7400}
+.light .qzetapa.agora em,.light .qzetapa.feito em,.light .qzop .go{color:#8a7400}
 .light .qzetapa.feito .n svg{stroke:#8a7400}
 .light .qzpalco{background:radial-gradient(90% 55% at 100% 0%,rgba(242,219,65,.14),transparent 60%),#fff}
 .light .qzcat,.light .qzpc,.light .qzcard,.light .qzdep{border-color:rgba(10,15,25,.09);background:#fff}
@@ -553,6 +568,7 @@ body:has(.qzbar) .fab{bottom:104px}
 .light .qzthumbs img{border-color:#fff}
 .light .qzpc .lu{border-top-color:rgba(10,15,25,.1)}
 .light .qzetapa.agora .n{color:#17120a!important}
+.light .qzop{border-color:rgba(10,15,25,.09);background:#fff}.light .qzop .ilu{background:radial-gradient(70% 90% at 50% 100%,rgba(242,219,65,.26),transparent 70%),#f6f7f9}.light .qzop .ilu::before{background-image:radial-gradient(rgba(10,15,25,.09) 1px,transparent 1px)}.light .qzop .mock,.light .qzop .pilha .f{box-shadow:0 14px 30px rgba(10,15,25,.16)}.light .qzop .tp em{border-color:rgba(10,15,25,.14)}
 .light .qzcard .pptipo{border-color:rgba(10,15,25,.14)}.light .qzcard .ppatalhos button{color:#3a4252;border-color:rgba(10,15,25,.18)}.light .qzcard .ppatalhos button.on{color:#6b5a00;border-color:var(--g)}.light .qzcard .ppres span,.light .qzcard .ppres em{color:#12924f}
 </style>
 </head>
@@ -2077,17 +2093,19 @@ publicar(){
  // Se outra tela (Catálogo, Meus Anúncios) abriu outro anúncio, o quiz volta à escolha do produto.
  if(QZ.etapa>0&&(AN.volta!=='publicar'||!prod(AN.pid))){QZ.etapa=0;QZ.montado=''}
  const anim=QZ.anim?' qzanim':'',seta=ico('M5 12h14M13 6l6 6-6 6','#17120a',16),volta=ico('M19 12H5M11 18l-6-6 6-6','currentColor',16);
- if(!QZ.tipo){
-  const K=[['produto','1 produto','Anúncio','Um produto do catálogo no seu Mercado Livre, com título, fotos, descrição e preço já prontos.',['Título e descrição gerados na hora','Preço calculado com as taxas do ML','O fornecedor separa e envia por você'],PI.foguete],
-   ['kit','2 a 6 produtos','Kit','Vários produtos num anúncio só: ticket maior e menos concorrência na busca do Mercado Livre.',['Ticket maior por venda','Menos concorrência na busca','Cada produto sai direto do fornecedor'],PI.caixa]];
-  return `<div class="qzwrap${anim}"><div class="qzhero"><span class="qzbadge">${ico(PI.star,'#F2DB41',13)} Forboox Publicador</span><h2>O que vamos <span class="qzshine">publicar</span> hoje?</h2><p>Escolha o tipo de anúncio. O caminho depois — produto, anúncio e publicação — é o mesmo nos dois.</p></div>
-  <div class="qzkinds">${K.map(([k,tag,t,d,cks,ic])=>`<button class="qzkind" data-a="qzTipo" data-t="${k}"><span class="between" style="align-items:flex-start"><span class="qzicb" style="width:50px;height:50px">${ico(ic,'#F2DB41',22)}</span><span class="qztag">${tag}</span></span><h3>${t}</h3><p>${d}</p><ul>${cks.map(c=>`<li><span class="qzck">${ico(PI.ok,'#F2DB41',11)}</span>${c}</li>`).join('')}</ul><span class="qzgo"><span>Continuar</span><i>${seta}</i></span></button>`).join('')}</div></div>`;
- }
- const kit=QZ.tipo==='kit',e=QZ.etapa;
- const topo=`<div class="qztop"><div class="t"><span class="qzlogo">${ico(kit?PI.caixa:PI.foguete,'#17120a',21)}</span><div style="min-width:0"><div class="qzeye">Forboox Publicador</div><h2>${kit?'Novo kit':'Novo anúncio'} no <span class="qzshine">Mercado Livre</span></h2></div></div>
-  <div class="qzacoes"><button class="qzlink" data-a="qzTrocaTipo" title="Trocar entre anúncio e kit">${ico('M4 7h13l-3-3M20 17H7l3 3','currentColor',15)}<span class="qzlbl">Trocar tipo</span></button>${e>0?`<button class="qzlink" data-a="qzReiniciar" title="Recomeçar do zero">${ico('M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5','currentColor',15)}<span class="qzlbl">Recomeçar</span></button>`:''}</div></div>
-  <div class="qztrilho"><i style="width:${[34,67,100][e]}%"></i></div>
+ const kit=QZ.tipo==='kit',e=QZ.tipo?QZ.etapa:-1;
+ const topo=`<div class="qztop"><div class="t"><span class="qzlogo">${ico(kit?PI.caixa:PI.foguete,'#17120a',21)}</span><div style="min-width:0"><div class="qzeye">Forboox Publicador</div><h2>${!QZ.tipo?'Publicar no':kit?'Novo kit no':'Novo anúncio no'} <span class="qzshine">Mercado Livre</span></h2></div></div>
+  ${QZ.tipo?`<div class="qzacoes"><button class="qzlink" data-a="qzTrocaTipo" title="Trocar entre anúncio e kit">${ico('M4 7h13l-3-3M20 17H7l3 3','currentColor',15)}<span class="qzlbl">Trocar tipo</span></button>${e>0?`<button class="qzlink" data-a="qzReiniciar" title="Recomeçar do zero">${ico('M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5','currentColor',15)}<span class="qzlbl">Recomeçar</span></button>`:''}</div>`:''}</div>
+  <div class="qztrilho"><i style="width:${e<0?0:[34,67,100][e]}%"></i></div>
   <div class="qzetapas">${QZ_ETAPAS.map((t,i)=>`<button class="qzetapa ${i<e?'feito':i===e?'agora':''}" ${i<e?`data-a="qzIr" data-i="${i}" title="Voltar para esta etapa"`:'tabindex="-1"'}><span class="n">${i<e?ico(PI.ok,'#F2DB41',19):i+1}</span><span class="tx"><em>Etapa ${i+1}</em><b>${t}</b></span></button>`).join('')}</div>`;
+ if(!QZ.tipo){
+  // Fotos reais do catálogo nas ilustrações de cada formato.
+  const fs=CATALOG.filter(p=>qzDisp(p)&&p.img).slice(0,3).map(p=>p.img),f=i=>fs[i%Math.max(fs.length,1)]?`<img src="${esc(fs[i%fs.length])}" alt="">`:'';
+  const op=(k,ic,t,tag,d,ilu)=>`<button class="qzop" data-a="qzTipo" data-t="${k}"><span class="ilu">${ilu}</span><span class="cp"><span class="tp"><span class="ic">${ico(ic,'#F2DB41',17)}</span><b>${t}</b><em>${tag}</em></span><span class="ds">${d}</span><span class="go">Começar ${ico('M5 12h14M13 6l6 6-6 6','currentColor',15)}</span></span></button>`;
+  return `<div class="qzwrap${anim}">${topo}<section class="qzpalco"><div class="qzcab"><h3 class="qzh">O que vamos <span class="qzshine">publicar</span> hoje?</h3><p class="qzp">Escolha o formato. Depois são três etapas curtas: produto, anúncio e publicação.</p></div>
+  <div class="qzops">${op('produto',PI.foguete,'Anúncio','1 produto','Um produto do catálogo no seu Mercado Livre, com título, fotos, descrição e preço já prontos.',`<span class="mock"><span class="ft">${f(0)}</span><span class="ln"><i></i><i class="c"></i><b></b><s></s></span></span>`)}
+  ${op('kit',PI.caixa,'Kit','2 a 6 produtos','Vários produtos num anúncio só: ticket maior e menos concorrência na busca do Mercado Livre.',`<span class="pilha"><span class="f f1">${f(1)}</span><span class="f f2">${f(0)}</span><span class="f f3">${f(2)}</span><span class="soma">${ico(PI.caixa,'#17120a',12)} Kit</span></span>`)}</div></section></div>`;
+ }
  let corpo='',barra='';
  if(e===0){
   const sel=QZ.sel.map(prod).filter(Boolean),ok=kit?sel.length>=2:sel.length===1,custo=sel.reduce((a,p)=>a+p.cost,0);
