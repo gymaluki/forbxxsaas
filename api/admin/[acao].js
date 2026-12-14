@@ -2,11 +2,13 @@
 // Um arquivo só pelo mesmo motivo de api/ml/[acao].js (limite de funções da Vercel grátis).
 
 import { listar, criar, remover } from "../_lib/admin/fornecedores.js";
+import { meusBumps } from "../_lib/admin/bumps.js";
 
 const ROTAS = {
   fornecedores: listar,
   "criar-fornecedor": criar,
   "remover-fornecedor": remover,
+  "meus-bumps": meusBumps,
 };
 
 export default async function handler(req, res) {
