@@ -8,10 +8,22 @@
 //                                      (topic SUPORTE_PEDIDO) para o admin ver
 //   POST /api/admin/suportes          (admin) lista os pedidos de suporte
 //   POST /api/admin/suporte-atendido  (admin) { id } marca como atendido
+//   POST /api/admin/acesso-extra      { email, tipo:"anual"|"mensal" } quem comprou o
+//                                      "+1 acesso anual/mensal extra" libera 1 ano ou
+//                                      30 dias para outro e-mail (senha padrão 12345678
+//                                      se a conta for nova). 1 por compra.
 
-import { db, umaLinha, usuarioLogado, responder } from "../ml/base.js";
+import { db, umaLinha, usuarioLogado, responder, registrar } from "../ml/base.js";
+import { chaveSecreta, urlDoProjeto } from "../chavesSupabase.js";
 
 const SUPORTE = /suporte exclusivo/i;
+const EXTRAS = {
+  anual: { re: /acesso anual extra/i, dias: 365, plano: "anual" },
+  mensal: { re: /acesso mensal extra/i, dias: 30, plano: "mensal" },
+};
+const EXTRA = /extra/i;
+const ANUAL = /forboox.*anual/i; // só o produto do Forboox (a mesma ApplyFy vende a Site IA)
+const MENSAL = /forboox.*mensal/i;
 
 async function comprados(email) {
   const e = encodeURIComponent(String(email).toLowerCase());
@@ -23,6 +35,11 @@ async function comprados(email) {
     if (it?.product) itens.push({ id: String(it.product.id || ""), nome: String(it.product.name || "") });
   }
   return itens;
+}
+
+async function extrasUsados(userId, tipo) {
+  const l = (await db(`webhook_events?marketplace=eq.forboox&topic=eq.ACESSO_EXTRA&external_user_id=eq.${userId}&select=payload,received_at&order=received_at.asc`)) || [];
+  return l.filter((x) => (x.payload?.tipo || "anual") === tipo);
 }
 
 async function ultimoPedido(userId) {
@@ -39,6 +56,10 @@ export async function meusBumps(req, res) {
     ok: true,
     produtos: [...new Set(itens.map((i) => i.id))],
     nomes: [...new Set(itens.map((i) => i.nome))],
+    anual: itens.some((i) => ANUAL.test(i.nome) && !EXTRA.test(i.nome)),
+    mensal: itens.some((i) => MENSAL.test(i.nome) && !EXTRA.test(i.nome)),
+    extra: { comprados: itens.filter((i) => EXTRAS.anual.re.test(i.nome)).length, usados: (await extrasUsados(u.id, "anual")).map((x) => x.payload?.email) },
+    extraMensal: { comprados: itens.filter((i) => EXTRAS.mensal.re.test(i.nome)).length, usados: (await extrasUsados(u.id, "mensal")).map((x) => x.payload?.email) },
     suporte: p ? { telefone: p.payload?.telefone || "", enviado_em: p.received_at, atendido: !!p.processed_at } : null,
   });
 }
@@ -86,4 +107,51 @@ export async function suporteAtendido(req, res) {
   if (!id) return responder(res, 400, { erro: "Pedido inválido." });
   await db(`webhook_events?id=eq.${id}&topic=eq.SUPORTE_PEDIDO`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ processed_at: new Date().toISOString() }) });
   return responder(res, 200, { ok: true });
+}
+
+async function authAdmin(caminho, opcoes = {}) {
+  const chave = chaveSecreta();
+  const r = await fetch(`${urlDoProjeto()}/auth/v1/admin/${caminho}`, {
+    ...opcoes,
+    headers: { apikey: chave, Authorization: `Bearer ${chave}`, "Content-Type": "application/json", ...opcoes.headers },
+  });
+  const texto = await r.text();
+  let dados = null;
+  try { dados = texto ? JSON.parse(texto) : null; } catch { dados = null; }
+  return { ok: r.ok, dados };
+}
+
+export async function acessoExtra(req, res) {
+  if (req.method !== "POST") return responder(res, 405, { erro: "use POST" });
+  const u = await usuarioLogado(req);
+  if (!u?.email) return responder(res, 401, { erro: "Entre no painel de novo." });
+  const email = String(req.body?.email || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return responder(res, 400, { erro: "Digite um e-mail válido." });
+  if (email === String(u.email).toLowerCase()) return responder(res, 400, { erro: "O acesso extra é para outra pessoa, use outro e-mail." });
+  const tipo = req.body?.tipo === "mensal" ? "mensal" : "anual";
+  const cfg = EXTRAS[tipo];
+  const qtd = (await comprados(u.email)).filter((i) => cfg.re.test(i.nome)).length;
+  const usados = await extrasUsados(u.id, tipo);
+  if (usados.length >= qtd) return responder(res, 403, { erro: qtd ? "Você já usou o seu acesso extra." : "Esse bônus ainda não foi comprado nesta conta." });
+
+  const busca = await authAdmin(`users?email=${encodeURIComponent(email)}`);
+  const lista = Array.isArray(busca.dados?.users) ? busca.dados.users : [];
+  let alvo = lista.find((x) => (x.email || "").toLowerCase() === email) || null;
+  let criado = false;
+  if (!alvo) {
+    const r = await authAdmin("users", { method: "POST", body: JSON.stringify({ email, password: "12345678", email_confirm: true }) });
+    if (!r.ok) return responder(res, 502, { erro: "Não foi possível criar o acesso. Tente de novo." });
+    alvo = r.dados; criado = true;
+  }
+  const atual = await umaLinha(`profiles?id=eq.${alvo.id}&select=acesso_expira_em`);
+  const exp = atual?.acesso_expira_em ? new Date(atual.acesso_expira_em) : null;
+  const base = exp && exp > new Date() ? exp : new Date();
+  const ate = new Date(base.getTime() + cfg.dias * 864e5).toISOString();
+  await db(`profiles?id=eq.${alvo.id}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ plano: cfg.plano, acesso_expira_em: ate }) });
+  await db("webhook_events", {
+    method: "POST", headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({ marketplace: "forboox", topic: "ACESSO_EXTRA", resource: "order-bump", external_user_id: u.id, idempotency_key: `extra:${tipo}:${u.id}:${usados.length + 1}`, payload: { tipo, email, por: u.email, criado, ate } }),
+  });
+  await registrar("order-bump", "Acesso extra liberado", { tipo, por: u.email, email, criado });
+  return responder(res, 200, { ok: true, email, criado, ate });
 }
