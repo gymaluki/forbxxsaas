@@ -599,6 +599,22 @@ body:has(.qzbar) .fab{bottom:104px}
 .light .qzcat,.light .qzpc,.light .qzcard,.light .qzdep{border-color:rgba(10,15,25,.09);background:#fff}
 .light .qzlink,.light .qzseg,.light .qzcmd,.light .qzcnt{border-color:rgba(10,15,25,.14)}
 .light .qzseg button.on{color:#6b5a00;background:rgba(242,219,65,.32)}
+.prban{display:flex;align-items:center;gap:14px;padding:14px 18px;margin-bottom:18px;border-radius:16px;border:1px solid rgba(242,219,65,.35);background:linear-gradient(135deg,rgba(242,219,65,.10),rgba(242,219,65,.02));cursor:pointer}
+.prban .ico{width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#F2DB41,#DDC120);display:flex;align-items:center;justify-content:center;flex:none}
+.prban .tt{font-weight:700;font-size:15px}.prban .ss{font-size:12.5px;color:var(--mut);margin-top:2px}
+.prban .dt{margin-left:auto;text-align:right;font-size:12px;color:var(--mut)}.prban .dt b{display:block;color:var(--g);font-size:14px;margin-top:2px}
+.prcount{display:grid;grid-template-columns:repeat(4,minmax(0,92px));gap:10px}
+.prtile{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px 6px;text-align:center}
+.prtile b{display:block;font-size:30px;font-weight:800;letter-spacing:-1px;color:var(--g);font-variant-numeric:tabular-nums}.prtile span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.8px}
+.prhero{display:flex;gap:18px;align-items:center}.prhero .bx{width:60px;height:60px;border-radius:18px;background:linear-gradient(145deg,#F2DB41,#DDC120);display:flex;align-items:center;justify-content:center;flex:none}
+.prmods{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}.prmod{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card2)}
+.prmod i{font-style:normal;font-weight:800;color:var(--g);font-size:13px}.prmod h4{margin:8px 0 4px;font-size:14.5px}.prmod p{margin:0;font-size:12.5px;color:var(--mut)}
+.prlbl{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--mut);font-weight:700;margin:0 0 10px}
+.prpeople{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}.prperson{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:13.5px}
+.prperson i{font-style:normal;font-weight:800;color:var(--mut);width:20px}.prperson.win{border-color:var(--g);background:rgba(242,219,65,.08);color:var(--g);font-weight:700}
+.prrow{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--line)}.prrow b{font-size:13.5px}.prrow div div{font-size:12.5px;color:var(--mut);margin-top:2px}
+@media(max-width:700px){.prmods{grid-template-columns:1fr 1fr}.prban{flex-wrap:wrap}.prban .dt{margin-left:0;text-align:left;width:100%}.prtile b{font-size:24px}.prpeople{grid-template-columns:1fr}}
+.light .prtile,.light .prmod{background:#f1f3f6}.light .prban .dt b,.light .prtile b,.light .prmod i{color:#a68a00}
 .light .qzbar{background:rgba(255,255,255,.92);border-color:rgba(10,15,25,.1);box-shadow:0 20px 50px rgba(10,15,25,.16)}
 .light .qztrilho{background:rgba(10,15,25,.08)}
 .light .qzpc .lu strong,.light .qzbar .tx small strong,.light .qzbar .vl strong{color:#12924f}
@@ -737,11 +753,45 @@ function enter(r,email){
  AUTH.role=r.role;SUP.mode=r.role==='supplier'?'supplier':'seller';S.screen=r.role==='supplier'?'pedidos':'dashboard';
  S.user=email.split('@')[0]||'Minha loja';S.email=email;if(r.nome)S.profile.nome=r.nome;if(r.dce!==undefined)S.dce=r.dce;S.logged=true;render();
  loadCatalog();
- if(SB){demoCarregar();bumpCarregar();loadMl();loadOrders();avisoRetornoMl();carregaChamados(true);carregaDevVendedor();if(SUP.mode==='supplier'){ptCarregar().then(conferirEnvios);cfgCarregar();ptVigiar()}}
+ if(SB){demoCarregar();bumpCarregar();if(r.role!=='supplier')prCarregar();loadMl();loadOrders();avisoRetornoMl();carregaChamados(true);carregaDevVendedor();if(SUP.mode==='supplier'){ptCarregar().then(conferirEnvios);cfgCarregar();ptVigiar()}}
 }
 /* ---------- CATÁLOGO REAL (supplier_products, sincronizado da MS Digital) ----------
    O banco decide o que cada um vê: o vendedor só recebe produto ativo e
    disponível no fornecedor; dono e fornecedor recebem tudo. */
+/* ---------- PRESENTE / SORTEIO (igual à Site IA) ----------
+   Datas contadas a partir da criação da conta: bônus em 6 dias, sorteio em 13 dias.
+   O contador só para em zero: o resultado não aparece sozinho. */
+const PR={criado:null,demo:null};
+const PR_SORTEIO=13,PR_BONUS=6,PR_PREMIO='R$ 2.000',PR_VAGAS=10,PR_COMPRADOR='10.000',PR_DIA=864e5;
+const PR_TROFEU='M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z';
+const PR_PRESENTE='M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z';
+const PR_MODS=[['Tráfego orgânico','Como atrair clientes sem pagar por anúncio.'],['Tráfego pago','Primeiros anúncios, de forma simples e segura.'],['Estratégias de venda','Abordagem, proposta e fechamento.'],['Primeira venda','O caminho curto até o primeiro cliente.']];
+const prAlvo=d=>PR.criado?new Date(new Date(PR.criado).getTime()+d*PR_DIA):null;
+const prFmt=d=>d.toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
+const prCd=alvo=>`<div class="prcount" role="timer" data-cd="${alvo.getTime()}">${['dias','horas','min','seg'].map(l=>`<div class="prtile"><b>00</b><span>${l}</span></div>`).join('')}</div>`;
+function prTick(){document.querySelectorAll('[data-cd]').forEach(el=>{const f=Math.max(0,+el.dataset.cd-Date.now()),v=[Math.floor(f/PR_DIA),Math.floor(f%PR_DIA/36e5),Math.floor(f%36e5/6e4),Math.floor(f%6e4/1e3)];el.querySelectorAll('b').forEach((b,i)=>{b.textContent=String(v[i]).padStart(2,'0')})})}
+setInterval(prTick,1000);
+async function prCarregar(){
+ if(!SB)return;
+ try{const {data}=await SB.auth.getUser();PR.criado=data?.user?.created_at||null}catch(e){PR.criado=null}
+ if(['dashboard','presente'].includes(S.screen))render();
+ prAviso();
+}
+function prAviso(forcar){
+ if(!PR.criado&&!forcar)return;
+ const k='fbx_sorteio_aviso:'+(S.email||'');
+ if(!forcar){try{if(localStorage.getItem(k))return;localStorage.setItem(k,new Date().toISOString())}catch(e){return}}
+ const alvo=prAlvo(PR_SORTEIO)||new Date(Date.now()+PR_SORTEIO*PR_DIA),dias=Math.max(0,Math.ceil((alvo-Date.now())/PR_DIA)),data=prFmt(alvo);
+ setTimeout(()=>modal(`<div style="width:56px;height:56px;border-radius:16px;background:linear-gradient(145deg,#F2DB41,#DDC120);display:flex;align-items:center;justify-content:center">${ico(PR_TROFEU,'#17120a',24)}</div>
+ <p class="prlbl" style="margin:18px 0 6px">Sorteio · ${data}</p><h2 style="margin:0;font-size:21px;line-height:1.25">Não esqueça: você está concorrendo a ${PR_PREMIO}</h2>
+ <p class="muted" style="margin:8px 0 14px">O comprador número ${PR_COMPRADOR} leva até ${PR_PREMIO},00. São somente ${PR_VAGAS} participantes.</p>
+ ${[['M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',`Faltam ${dias} dia${dias===1?'':'s'}`,`Sorteio em ${data}.`],['M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',`${PR_VAGAS} participantes`,'Vagas limitadas.'],['M22 11.08V12a10 10 0 1 1-5.93-9.14M22 4 12 14.01l-3-3','Participação confirmada','Você não precisa fazer mais nada.'],['m22 8-6 4 6 4V8zM2 6h14v12H2z','Vídeo oficial ao vivo','O sorteio será mostrado em vídeo.'],[PR_PRESENTE,'Acompanhe em Presente','O andamento fica na aba Presente.']].map(([i,t,d])=>`<div class="prrow">${ico(i,'#F2DB41',16)}<div><b>${t}</b><div>${d}</div></div></div>`).join('')}
+ <button class="btn" style="width:100%;margin-top:16px" data-a="prOk">Entendi, estou participando!</button>`,440),forcar?0:1200);
+}
+function prBanner(){
+ const alvo=prAlvo(PR_SORTEIO);if(!alvo)return '';
+ return `<div class="prban" data-a="go" data-s="presente"><span class="ico">${ico(PR_TROFEU,'#17120a',20)}</span><div><div class="tt">Sorteio em andamento</div><div class="ss">Prêmio de até ${PR_PREMIO},00 · apenas ${PR_VAGAS} participantes</div></div><div class="dt">Sorteio em<b>${prFmt(alvo)}</b></div></div>`;
+}
 /* ---------- MERCADO LIVRE (funções em /api/ml) ---------- */
 async function api(caminho,corpo){
  const {data}=await SB.auth.getSession();const tk=data?.session?.access_token;
@@ -2076,7 +2126,7 @@ const TITLES={};NAV.forEach(g=>g[1].forEach(i=>TITLES[i[0]]=i[1]));
 function shell(){
  const sup=SUP.mode==='supplier';
  const NAVX0=sup?(SB?NAV_SUP_DB:NAV_SUP):(AUTH.role==='admin'&&SB?[[NAV[0][0],NAV[0][1].concat([['fornecedores','Fornecedores','M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8']])]]:NAV);
- const NAVX=!sup&&SB?[[NAVX0[0][0],NAVX0[0][1].concat([['bump','Order Bump','M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z']])]].concat(NAVX0.slice(1)):NAVX0;
+ const NAVX=!sup&&SB?[[NAVX0[0][0],NAVX0[0][1].concat([['presente','Presente',PR_TROFEU],['bump','Order Bump','M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z']])]].concat(NAVX0.slice(1)):NAVX0;
  const side=NAVX.map(g=>(g[0]?`<div class="nav-h">${g[0]}</div>`:"")+g[1].map(i=>`<button class="nav ${S.screen===i[0]?'on':''}" data-a="go" data-s="${i[0]}" title="${i[1]}"><span style="display:flex;align-items:center;gap:12px">${ico(i[2],S.screen===i[0]?'#F2DB41':'#a9b2c3',19)}<span class="navlbl">${i[1]}${i[3]?`<em class="navtag">${i[3]}</em>`:''}</span></span></button>`).join('')).join('');
  const open=sup&&SB?PT.lista.filter(o=>!o.cancelado&&o.status==='novo').length:(sup?SUP.orders:S.orders).filter(o=>o.st==='Novo').length;
  return `<div style="display:flex;min-height:100vh">
@@ -2100,7 +2150,7 @@ function render(){
  if(!S.logged){$('#app').innerHTML=loginView();return}
  $('#app').innerHTML=shell();
  if(SUP.mode==='supplier'){$('#main').innerHTML=(SVIEWS[S.screen]||SVIEWS.pedidos)();if(SB&&S.screen==='pedidos'&&PT.estado==='nada')ptCarregar();histPush();return}
- $('#main').innerHTML=VIEWS[S.screen]();
+ $('#main').innerHTML=(VIEWS[S.screen]||VIEWS.dashboard)();prTick();
  if(S.screen==='catalogo')catGrid();
  if(S.screen==='preparar')anPos();
  if(S.screen==='publicar')qzPos();
@@ -2135,6 +2185,23 @@ function rvLinhas(){
  }).sort((x,y)=>['fora','prejuizo','baixa','estoque','ok'].indexOf(x.sit)-['fora','prejuizo','baixa','estoque','ok'].indexOf(y.sit));
 }
 const VIEWS={
+presente(){
+ const adm=AUTH.role==='admin';if(PR.demo===null)PR.demo=adm;
+ const bonus=prAlvo(PR_BONUS),sorteio=prAlvo(PR_SORTEIO);
+ const alvoS=adm&&!PR.demo?new Date(Date.now()+PR_SORTEIO*PR_DIA):sorteio;
+ if(!PR.criado&&!adm)return head('Seu Presente','Carregando…');
+ return `<div class="card" style="margin-bottom:16px"><div class="prhero"><div class="bx">${ico(PR_PRESENTE,'#17120a',26)}</div><div style="min-width:0"><h1 class="h1">Seu Presente</h1><p class="sub" style="margin:6px 0 0">Uma cortesia para quem entra no Forboox: um curso de tráfego e vendas, previsto para seis dias depois do seu cadastro.</p></div></div>
+ ${bonus&&bonus>Date.now()?`<div style="margin-top:22px"><p class="prlbl">Seu bônus em</p>${prCd(bonus)}</div>`:''}</div>
+ <div class="card" style="margin-bottom:16px"><b style="font-size:16px;display:flex;gap:8px;align-items:center">${ico('M22 10v6M2 10l10-5 10 5-10 5zM6 12v5c3 3 9 3 12 0v-5','#F2DB41',18)} O que vem no curso</b>
+ <div class="prmods">${PR_MODS.map((m,i)=>`<div class="prmod"><i>${String(i+1).padStart(2,'0')}</i><h4>${m[0]}</h4><p>${m[1]}</p></div>`).join('')}</div></div>
+ ${adm?`<div class="row" style="gap:8px;margin-bottom:12px;flex-wrap:wrap"><span class="prlbl" style="margin:0">Prévia do sorteio (só admin)</span><button class="btn sm ${PR.demo?'':'ghost'}" data-a="prDemo" data-v="1">Resultado</button><button class="btn sm ${PR.demo?'ghost':''}" data-a="prDemo" data-v="0">Cronômetro</button><button class="btn sm ghost" data-a="prVerAviso">Ver aviso de boas-vindas</button></div>`:''}
+ <div class="card"><b style="font-size:16px;display:flex;gap:8px;align-items:center">${ico(PR_TROFEU,'#F2DB41',18)} ${adm&&PR.demo?'Resultado do sorteio':'Sorteio'}</b>
+ ${adm&&PR.demo?`<p class="muted" style="margin:8px 0 0">Prêmio de até ${PR_PREMIO},00 para o comprador número ${PR_COMPRADOR}.</p>
+ <div class="pill warn" style="display:block;margin-top:14px;white-space:normal;padding:10px 12px;border-radius:12px;font-size:12.5px"><b>Demonstração.</b> Participantes e vencedor abaixo são fictícios, só para visualizar como o resultado aparece. Nada aqui foi sorteado.</div>
+ <div class="prpeople">${Array.from({length:PR_VAGAS},(_,i)=>`<div class="prperson${i===6?' win':''}"><i>${i+1}</i>Participante ${String(i+1).padStart(2,'0')}${i===6?' · vencedor':''}</div>`).join('')}</div>`
+ :alvoS?`<p class="muted" style="margin:8px 0 16px">Você está concorrendo a até ${PR_PREMIO},00. São somente ${PR_VAGAS} participantes. Faltam:</p>${prCd(alvoS)}<p class="muted" style="margin:14px 0 0;font-size:12.5px">Sorteio em ${prFmt(alvoS)}. Quando o tempo zerar, o contador apenas para em zero: o resultado não aparece sozinho nesta tela.</p>`:''}
+ </div>`;
+},
 fornecedores(){
  if(AUTH.role!=='admin')return head('Fornecedores','Só o administrador gerencia fornecedores.');
  const F=S.forn;
@@ -2294,7 +2361,7 @@ dashboard(){
  const stat=(l,v,d,c)=>`<div class="card stat"><div class="between"><span class="l">${l}</span><span class="ico" style="background:${c||'rgba(242,219,65,.14)'}">${ico(d)}</span></div><div class="v">${v}</div></div>`;
  const recent=dm?demoLinhas(dm.lista).slice(0,10).map((c,i)=>`<tr><td>#${2000014870153+i*317}</td><td>${esc(c[0].slice(0,34))}${c[0].length>34?'…':''}</td><td>${esc(c[1]||'Mercado Livre')}</td><td>${brl(demoNum(c[2]))}</td><td>${stPill(esc(c[3]||'Novo'))}</td></tr>`).join(''):S.orders.slice().sort((a,b)=>b.id-a.id).slice(0,6).map(o=>`<tr><td>#${o.id}</td><td>${esc(nomeDoPedido(o).slice(0,34))}…</td><td>${o.ch}</td><td>${brl(o.val)}</td><td>${stPill(o.st)}</td></tr>`).join('');
  const low=dm?demoLinhas(dm.estoque).map(c=>({name:c[0],stock:demoNum(c[1])})):CATALOG.filter(p=>p.stock<=10&&myOf(p.id));
- return head('Dashboard','Visão geral da sua operação hoje.',`<button class="btn" data-a="go" data-s="catalogo">+ Cadastrar produto</button>`)+
+ return prBanner()+head('Dashboard','Visão geral da sua operação hoje.',`<button class="btn" data-a="go" data-s="catalogo">+ Cadastrar produto</button>`)+
  `<div class="g4">${stat('Pedidos Hoje',nHoje,D.cart)}${stat('Faturamento Hoje',brl(fatHoje),D.dollar)}${stat('Em Separação',sep,D.box)}${stat('Despachados',desp,D.truck)}</div>
  <div class="card" style="margin-top:14px"><b style="font-size:16px">Desempenho de Vendas</b><div class="muted" style="font-size:11px;letter-spacing:1.2px;margin:10px 0 8px">PEDIDOS POR DIA</div>
  <svg viewBox="0 0 ${W} ${H+10}" style="width:100%;height:auto;display:block"><defs><linearGradient id="fa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2DB41" stop-opacity=".45"/><stop offset="1" stop-color="#F2DB41" stop-opacity=".02"/></linearGradient></defs>
@@ -2601,6 +2668,9 @@ function demoCard(){
  <small class="ppnota">Status aceitos: Novo, Em separação, Despachado, Entregue, Cancelado, Devolvido.</small>
  <div class="row" style="gap:8px;margin-top:14px"><button class="btn" data-a="demoSalvar">Salvar painel</button><button class="btn ghost" data-a="go" data-s="dashboard">Ver Dashboard</button></div></div>`}
 const A={
+ prOk(){closeModal()},
+ prDemo(d){PR.demo=d.v==='1';render()},
+ prVerAviso(){prAviso(true)},
  demoTog(){if(!DM.ed)return;DM.ed.on=!DM.ed.on;render()},
  async demoSalvar(){if(!SB||!demoPode()||!DM.ed)return;const v={...DM.ed};const {error}=await SB.auth.updateUser({data:{painel_demo:v}});if(error){toast('Não foi possível salvar: '+error.message);return}DM.v=v;toast(v.on?'Painel salvo e ligado':'Painel salvo (desligado)');render()},
  mode(){if(AUTH.role!=='admin')return;SUP.mode=SUP.mode==='supplier'?'seller':'supplier';S.screen=SUP.mode==='supplier'?'pedidos':'dashboard';S.menu=false;S.tk=null;render();scrollTo(0,0);if(SUP.mode==='supplier'&&SB){ptCarregar().then(conferirEnvios);cfgCarregar();ptVigiar()}ptTitulo()},
@@ -2663,7 +2733,7 @@ const A={
  menu(){S.menu=!S.menu;render()},
  login(){S.logged=true;S.user=S.user||'Minha loja';render()},
  authMode(){AUTH.mode=AUTH.mode==='signup'?'login':'signup';render()},
- logout(){DM.v=null;DM.ed=null;BM.tem=null;BM.nomes=null;BM.suporte=null;BM.pedidos=null;BM.abrindo='';if(SB){SB.auth.signOut();S.my=[];S.orders=[];SUP.orders=[];S.dbAds=null;S.mlAcc=[];S.contaML=null;S.forn=null;S.pend=null;S.chs=null;S.devs=null;S.codHoje=null;DV.lista=null;DV.achadas=null;EQ.lista=null;EQ.busca="";FX.lista=null;FX.obs={};S.flex=null;S.endForn=null;EQ.filtro="todos";EQ.novo=false;PT.lista=[];PT.estado='nada';PT.conhecidos=null;PT.novos=0;PT.cfg=null;PT.cfgEstado='nada'}S.logged=false;AUTH.role='seller';SUP.mode='seller';S.screen='dashboard';S.tk=null;render();if(window.name==='embed')parent.postMessage('axion-close','*')},
+ logout(){PR.criado=null;PR.demo=null;DM.v=null;DM.ed=null;BM.tem=null;BM.nomes=null;BM.suporte=null;BM.pedidos=null;BM.abrindo='';if(SB){SB.auth.signOut();S.my=[];S.orders=[];SUP.orders=[];S.dbAds=null;S.mlAcc=[];S.contaML=null;S.forn=null;S.pend=null;S.chs=null;S.devs=null;S.codHoje=null;DV.lista=null;DV.achadas=null;EQ.lista=null;EQ.busca="";FX.lista=null;FX.obs={};S.flex=null;S.endForn=null;EQ.filtro="todos";EQ.novo=false;PT.lista=[];PT.estado='nada';PT.conhecidos=null;PT.novos=0;PT.cfg=null;PT.cfgEstado='nada'}S.logged=false;AUTH.role='seller';SUP.mode='seller';S.screen='dashboard';S.tk=null;render();if(window.name==='embed')parent.postMessage('axion-close','*')},
  back(){parent.postMessage('axion-close','*')},
  mbg(d,e){if(e.target.classList.contains('modalbg'))closeModal()},
  close(){closeModal()},
