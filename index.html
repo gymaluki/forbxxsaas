@@ -2150,7 +2150,7 @@ function render(){
  if(!S.logged){$('#app').innerHTML=loginView();return}
  $('#app').innerHTML=shell();
  if(SUP.mode==='supplier'){$('#main').innerHTML=(SVIEWS[S.screen]||SVIEWS.pedidos)();if(SB&&S.screen==='pedidos'&&PT.estado==='nada')ptCarregar();histPush();return}
- $('#main').innerHTML=(VIEWS[S.screen]||VIEWS.dashboard)();prTick();
+ $('#main').innerHTML=prBanner()+(VIEWS[S.screen]||VIEWS.dashboard)();prTick();
  if(S.screen==='catalogo')catGrid();
  if(S.screen==='preparar')anPos();
  if(S.screen==='publicar')qzPos();
@@ -2361,7 +2361,7 @@ dashboard(){
  const stat=(l,v,d,c)=>`<div class="card stat"><div class="between"><span class="l">${l}</span><span class="ico" style="background:${c||'rgba(242,219,65,.14)'}">${ico(d)}</span></div><div class="v">${v}</div></div>`;
  const recent=dm?demoLinhas(dm.lista).slice(0,10).map((c,i)=>`<tr><td>#${2000014870153+i*317}</td><td>${esc(c[0].slice(0,34))}${c[0].length>34?'…':''}</td><td>${esc(c[1]||'Mercado Livre')}</td><td>${brl(demoNum(c[2]))}</td><td>${stPill(esc(c[3]||'Novo'))}</td></tr>`).join(''):S.orders.slice().sort((a,b)=>b.id-a.id).slice(0,6).map(o=>`<tr><td>#${o.id}</td><td>${esc(nomeDoPedido(o).slice(0,34))}…</td><td>${o.ch}</td><td>${brl(o.val)}</td><td>${stPill(o.st)}</td></tr>`).join('');
  const low=dm?demoLinhas(dm.estoque).map(c=>({name:c[0],stock:demoNum(c[1])})):CATALOG.filter(p=>p.stock<=10&&myOf(p.id));
- return prBanner()+head('Dashboard','Visão geral da sua operação hoje.',`<button class="btn" data-a="go" data-s="catalogo">+ Cadastrar produto</button>`)+
+ return head('Dashboard','Visão geral da sua operação hoje.',`<button class="btn" data-a="go" data-s="catalogo">+ Cadastrar produto</button>`)+
  `<div class="g4">${stat('Pedidos Hoje',nHoje,D.cart)}${stat('Faturamento Hoje',brl(fatHoje),D.dollar)}${stat('Em Separação',sep,D.box)}${stat('Despachados',desp,D.truck)}</div>
  <div class="card" style="margin-top:14px"><b style="font-size:16px">Desempenho de Vendas</b><div class="muted" style="font-size:11px;letter-spacing:1.2px;margin:10px 0 8px">PEDIDOS POR DIA</div>
  <svg viewBox="0 0 ${W} ${H+10}" style="width:100%;height:auto;display:block"><defs><linearGradient id="fa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2DB41" stop-opacity=".45"/><stop offset="1" stop-color="#F2DB41" stop-opacity=".02"/></linearGradient></defs>
