@@ -2589,7 +2589,9 @@ function catGrid(){
  const g=$('#catGrid');if(!g)return;kitBarra();
  const q=S.catQ.toLowerCase();
  const list=CATALOG.filter(p=>(S.catCat==='Todos'||p.cat===S.catCat)&&p.name.toLowerCase().includes(q));
- const c=$('#catCount');if(c)c.textContent=list.length+' produto'+(list.length===1?'':'s');
+ // Conta de demonstração (DEMO_CONTAS): sem filtro, mostra o número definido em Configurações (padrão 658).
+ const nDemo=demoPode()&&S.catCat==='Todos'&&!q?(parseInt(String(DM.v&&DM.v.cat||'658').replace(/\D/g,''))||list.length):0;
+ const c=$('#catCount');if(c){const n=nDemo||list.length;c.textContent=n+' produto'+(n===1?'':'s')}
  // Desenha aos poucos: o catálogo tem centenas de produtos com foto.
  const vis=list.slice(0,S.catLimit);
  g.innerHTML=vis.map(p=>{const has=!!myOf(p.id);const est=p.off?'Indisponível no fornecedor':p.stock>0?p.stock+' em estoque':'Sem estoque';
@@ -2662,12 +2664,12 @@ config(){
 /* ---------- AÇÕES ---------- */
 function demoCard(){
  if(!DM.ed){const v=DM.v||{};const fat=S.orders.filter(o=>o.off===0&&o.st!=='Cancelado').reduce((a,o)=>a+o.val,0);
-  DM.ed={on:!!v.on,pedidos:v.pedidos??'',fat:v.fat??'',sep:v.sep??'',desp:v.desp??'',serie:v.serie??'',lista:v.lista??'',estoque:v.estoque??'',atend:v.atend??'',canais:v.canais??''};if(!DM.ed.fat&&fat)DM.ed.fat=fat.toFixed(2).replace('.',',')}
+  DM.ed={on:!!v.on,pedidos:v.pedidos??'',fat:v.fat??'',sep:v.sep??'',desp:v.desp??'',serie:v.serie??'',lista:v.lista??'',estoque:v.estoque??'',atend:v.atend??'',canais:v.canais??'',cat:v.cat??'658'};if(!DM.ed.fat&&fat)DM.ed.fat=fat.toFixed(2).replace('.',',')}
  const E=DM.ed,inp=(k,t,ph)=>`<label class="ppcampo"><span>${t}</span><input data-in="dm" data-k="${k}" value="${esc(E[k])}" placeholder="${esc(ph)}"></label>`,
  ta=(k,t,ph,r)=>`<label class="ppcampo" style="margin-top:12px"><span>${t}</span><textarea data-in="dm" data-k="${k}" rows="${r}" placeholder="${esc(ph)}">${esc(E[k])}</textarea></label>`;
  return `<div class="card"><div class="between" style="flex-wrap:wrap;gap:10px"><div><b style="font-size:19px">Painel de demonstração</b><p class="muted" style="margin:8px 0 0;line-height:1.55">Defina os números que aparecem no Dashboard desta conta, para gravar aulas. Desligado, o Dashboard volta a mostrar os dados reais.</p></div>
  <button class="btn ${E.on?'':'ghost'}" data-a="demoTog">${E.on?'Ligado':'Desligado'}</button></div>
- <div class="g2" style="gap:12px;margin-top:16px">${inp('pedidos','Pedidos hoje','Ex.: 37')}${inp('fat','Faturamento hoje (R$)','Ex.: 4.870,90')}${inp('sep','Em separação','Ex.: 12')}${inp('desp','Despachados','Ex.: 25')}${inp('atend','Atendimentos abertos','Ex.: 2')}${inp('canais','Canais não conectados','Ex.: 0')}</div>
+ <div class="g2" style="gap:12px;margin-top:16px">${inp('pedidos','Pedidos hoje','Ex.: 37')}${inp('fat','Faturamento hoje (R$)','Ex.: 4.870,90')}${inp('sep','Em separação','Ex.: 12')}${inp('desp','Despachados','Ex.: 25')}${inp('atend','Atendimentos abertos','Ex.: 2')}${inp('canais','Canais não conectados','Ex.: 0')}${inp('cat','Produtos disponíveis no Catálogo (só nesta conta)','Ex.: 658')}</div>
  ${ta('serie','Gráfico — pedidos por dia (do mais antigo até hoje, separados por vírgula)','Ex.: 8, 12, 10, 15, 18, 14, 22, 25, 21, 28, 30, 33, 37',2)}
  ${ta('lista','Últimos pedidos — um por linha: produto | canal | valor | status','Lanterna Tática Recarregável | Mercado Livre | 89,90 | Despachado\nKit 3 Panos de Microfibra | Mercado Livre | 39,90 | Em separação',5)}
  ${ta('estoque','Alertas de estoque — um por linha: produto | quantidade (deixe vazio para nenhum)','Balança Digital de Cozinha | 4',2)}
