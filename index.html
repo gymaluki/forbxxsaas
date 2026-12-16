@@ -2519,7 +2519,7 @@ config(){
  ${lab('user','Nome na etiqueta de devolução')}<input data-in="pf" data-k="dev" value="${esc(P.dev)}" placeholder="${esc(P.nome)} (o mesmo do seu nome)">${hint('Opcional. Preencha só se o "Quem recebe" do seu endereço no Mercado Livre for outro nome — um sócio, um funcionário. Vazio, vale o seu nome, e é por ele que o fornecedor identifica o pacote devolvido que chega no galpão.')}
  ${lab('mail','E-mail')}<input value="${esc(S.email||'voce@exemplo.com')}" disabled style="opacity:.6">${hint('Para trocar o e-mail, abra um chamado. A mudança exige confirmação nos dois endereços.')}
  <div class="row" style="margin-top:20px;gap:16px"><button class="btn" id="pfsave" data-a="saveProfile" ${ok?'':'disabled'}>Salvar perfil</button><span id="pfmsg" style="color:var(--warn);font-size:14px">${ok?'':'Preencha os três campos para salvar.'}</span></div></div>
- <div class="card"><b style="font-size:19px">Senha</b>
+ <div class="card"><b style="font-size:19px">Senha</b><p class="muted" style="margin:8px 0 0;line-height:1.55">Troque a senha de acesso ao painel. Esta sessão continua aberta; a senha nova vale nos próximos acessos.</p>
  ${lab('lock','Nova senha')}<input type="password" data-in="pw" data-k="a" value="${esc(S.pw.a)}" placeholder="Pelo menos 8 caracteres" autocomplete="new-password">
  ${lab('lock','Repita a nova senha')}<input type="password" data-in="pw" data-k="b" value="${esc(S.pw.b)}" autocomplete="new-password">
  <button class="btn" id="pwsave" data-a="savePw" style="margin-top:20px" ${pwok?'':'disabled'}>Alterar senha</button></div>
@@ -2864,7 +2864,14 @@ const A={
  support(){modal(`<h3>Falar com o suporte</h3><p class="muted">Dúvidas sobre o sistema, sua conta, plano ou cobrança.</p><form data-form="support"><div class="field"><label>Mensagem</label><textarea name="m" rows="4" required placeholder="Conte o que você precisa"></textarea></div><button class="btn">Enviar</button></form>`)},
  newTicket(){modal(`<h3>Abrir chamado</h3><form data-form="ticket"><div class="field"><label>Pedido</label><select name="o"><option value="">Sem pedido específico</option>${S.orders.slice().sort((a,b)=>b.id-a.id).slice(0,20).map(o=>`<option value="${o.id}">#${o.id} · ${esc(nomeDoPedido(o).slice(0,40))}</option>`).join('')}</select></div><div class="field"><label>Assunto</label><input name="s" required placeholder="Ex.: Produto veio errado"></div><div class="field"><label>Mensagem para o fornecedor</label><textarea name="m" rows="4" required></textarea></div><button class="btn">Abrir chamado</button></form>`)},
  saveProfile(){toast('Perfil salvo');render()},
- savePw(){S.pw={a:'',b:''};toast('Senha alterada');render()},
+ async savePw(){
+  const {a,b}=S.pw;if(a.length<8)return toast('A senha precisa ter pelo menos 8 caracteres.');if(a!==b)return toast('As duas senhas não são iguais.');
+  if(!SB){S.pw={a:'',b:''};render();return toast('Senha alterada')}
+  const bt=$('#pwsave');if(bt){bt.disabled=true;bt.textContent='Salvando…'}
+  const {error}=await SB.auth.updateUser({password:a});
+  if(error){if(bt){bt.disabled=false;bt.textContent='Alterar senha'}return toast(/different from the old|same/i.test(error.message)?'A senha nova precisa ser diferente da atual.':'Não foi possível trocar a senha: '+error.message)}
+  S.pw={a:'',b:''};render();toast('Senha alterada. Use a nova no próximo acesso.');
+ },
  cat(d){S.cats=S.cats.includes(d.c)?S.cats.filter(x=>x!==d.c):S.cats.concat(d.c);render()},
  saveCats(){toast(S.cats.length?'Categorias salvas':'Nenhuma marcada: o catálogo abre inteiro')},
  dce(){S.dce=!S.dce;if(SB)SB.rpc('definir_dce_automatica',{p_ligada:S.dce}).then(({error})=>{if(error){S.dce=!S.dce;render();return toast('Não foi possível salvar: '+error.message)}toast(S.dce?'DC-e automática ligada':'DC-e automática desligada: emita pelo botão em cada pedido')})},
