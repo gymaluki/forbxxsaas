@@ -2405,7 +2405,7 @@ revisao(){
 catalogo(){
  if(S.catState==='loading'&&!CATALOG.length)return head('Catálogo de Produtos','Carregando os produtos do fornecedor…','')+'<div class="muted">Carregando…</div>';
  if(S.catState==='erro'&&!CATALOG.length)return head('Catálogo de Produtos','Não foi possível carregar o catálogo.','<button class="btn" data-a="catReload">Tentar de novo</button>');
- const cats=['Todos',...[...new Set(CATALOG.map(p=>p.cat))].sort((a,b)=>a.localeCompare(b,'pt'))];
+ const cats=['Todos',...[...new Set(CATALOG.map(p=>p.cat))].sort((a,b)=>/evolua como vendedor/i.test(a)-/evolua como vendedor/i.test(b)||a.localeCompare(b,'pt'))];
  return head('Catálogo de Produtos',`<span id="catCount"></span>`,SB?`<button class="btn ${S.kitModo?'':'ghost'}" data-a="kitModo">${pico('caixa',S.kitModo?'#17120a':'#fff',16)} ${S.kitModo?'Sair do modo kit':'Montar kit'}</button>`:'')+
  `<div class="catnovo"><span class="ic">${ico('M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15','#2ecc71',20)}</span><div><b>Produtos novos quase todo dia</b><p>É fim de ano: o fornecedor está repondo em massa os produtos que mais vendem. Volte sempre ao catálogo para pegar as novidades primeiro.</p></div></div>`+
  (S.kitModo?`<div class="kitinfo">${pico('caixa','var(--g2)',18)}<span><b>Modo kit:</b> escolha de 2 a 6 produtos para vender juntos num anúncio só. O fornecedor separa e envia tudo no mesmo pacote.</span></div>`:'')+
@@ -2590,7 +2590,9 @@ function catGrid(){
  const q=S.catQ.toLowerCase();
  // Esgotados no fornecedor vão para o fim da lista (só aparecem rolando até o final).
  const temEst=p=>!p.off&&p.stock>0;
- const list=CATALOG.filter(p=>(S.catCat==='Todos'||p.cat===S.catCat)&&p.name.toLowerCase().includes(q)).sort((a,b)=>temEst(b)-temEst(a));
+ // Serviços do fornecedor (categoria "Evolua Como Vendedor": Anúncios em Massa, Adm Marketplaces...) ficam por último de tudo.
+ const rank=p=>/evolua como vendedor/i.test(p.cat)?2:temEst(p)?0:1;
+ const list=CATALOG.filter(p=>(S.catCat==='Todos'||p.cat===S.catCat)&&p.name.toLowerCase().includes(q)).sort((a,b)=>rank(a)-rank(b));
  const c=$('#catCount');if(c){const n=list.length,d=list.filter(temEst).length;c.textContent=`${n} produto${n===1?'':'s'} no catálogo · ${d} com estoque agora`}
  // Desenha aos poucos: o catálogo tem centenas de produtos com foto.
  const vis=list.slice(0,S.catLimit);
