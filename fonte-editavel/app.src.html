@@ -733,7 +733,7 @@ const BUMPS=[
  {k:'extraMensal',id:'',nome:'GARANTA +1 ACESSO MENSAL EXTRA',desc:'Conhece alguém que também precisa de uma renda extra? Libere +1 acesso completo ao Forboox por apenas R$97/mês. Chame alguém para começar com você e vocês podem dividir o valor, deixando o investimento mais leve para cada um.',preco:97,link:'https://checkout.applyfy.com.br/checkout/cmx8bkmj01ars01od42ykou0j?offer=UVU32VF',img:'/materiais/bump-extra-mensal.png',tela:'extra',tipo:'mensal',so:'mensal'},
 ];
 const BM={tem:null,nomes:null,suporte:null,anual:false,mensal:false,extra:null,extraMensal:null,abrindo:'',pedidos:null,enviando:false};
-async function bumpCarregar(){if(!SB)return;try{const j=await api('/api/admin/meus-bumps');BM.tem=new Set(j.produtos||[]);BM.nomes=new Set((j.nomes||[]).map(bumpNorm));BM.suporte=j.suporte||null;BM.anual=!!j.anual;BM.mensal=!!j.mensal;BM.extra=j.extra||{comprados:0,usados:[]};BM.extraMensal=j.extraMensal||{comprados:0,usados:[]}}catch(e){BM.tem=new Set();BM.nomes=new Set()}if(S.screen==='bump')render()}
+async function bumpCarregar(){if(!SB)return;try{const j=await api('/api/admin/meus-bumps');BM.tem=new Set(j.produtos||[]);BM.nomes=new Set((j.nomes||[]).map(bumpNorm));BM.suporte=j.suporte||null;BM.anual=!!j.anual;BM.mensal=!!j.mensal;BM.extra=j.extra||{comprados:0,usados:[]};BM.extraMensal=j.extraMensal||{comprados:0,usados:[]}}catch(e){BM.tem=new Set();BM.nomes=new Set()}if(S.screen==='bump'||(SUP.mode!=='supplier'&&S.logged&&!!prBanner()!==!!document.querySelector('#main .prban')))render();prAviso()}
 const bumpNorm=t=>String(t||'').toLowerCase().replace(/[.!\s]+$/,'').trim();
 const bumpTem=b=>AUTH.role==='admin'||!!(BM.tem&&((b.id&&BM.tem.has(b.id))||BM.nomes.has(bumpNorm(b.nome))));
 const BUMP_PDF='/materiais/produtos-em-destaque-a4a02fa54337.pdf';
@@ -766,6 +766,7 @@ const PR_SORTEIO=13,PR_BONUS=6,PR_PREMIO='R$ 2.000',PR_VAGAS=10,PR_COMPRADOR='10
 const PR_TROFEU='M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z';
 const PR_PRESENTE='M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z';
 const PR_MODS=[['Tráfego orgânico','Como atrair clientes sem pagar por anúncio.'],['Tráfego pago','Primeiros anúncios, de forma simples e segura.'],['Estratégias de venda','Abordagem, proposta e fechamento.'],['Primeira venda','O caminho curto até o primeiro cliente.']];
+const prComprou=()=>AUTH.role==='admin'||!!(BM.anual||BM.mensal); // só quem comprou o Forboox (compra paga na ApplyFy)
 const prAlvo=d=>PR.criado?new Date(new Date(PR.criado).getTime()+d*PR_DIA):null;
 const prFmt=d=>d.toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
 const prCd=alvo=>`<div class="prcount" role="timer" data-cd="${alvo.getTime()}">${['dias','horas','min','seg'].map(l=>`<div class="prtile"><b>00</b><span>${l}</span></div>`).join('')}</div>`;
@@ -778,7 +779,7 @@ async function prCarregar(){
  prAviso();
 }
 function prAviso(forcar){
- if(!PR.criado&&!forcar)return;
+ if(!forcar&&(!PR.criado||BM.tem===null||!prComprou()))return;
  const k='fbx_sorteio_aviso:'+(S.email||'');
  if(!forcar){try{if(localStorage.getItem(k))return;localStorage.setItem(k,new Date().toISOString())}catch(e){return}}
  const alvo=prAlvo(PR_SORTEIO)||new Date(Date.now()+PR_SORTEIO*PR_DIA),dias=Math.max(0,Math.ceil((alvo-Date.now())/PR_DIA)),data=prFmt(alvo);
@@ -789,7 +790,7 @@ function prAviso(forcar){
  <button class="btn" style="width:100%;margin-top:16px" data-a="prOk">Entendi, estou participando!</button>`,440),forcar?0:1200);
 }
 function prBanner(){
- const alvo=prAlvo(PR_SORTEIO);if(!alvo)return '';
+ const alvo=prAlvo(PR_SORTEIO);if(!alvo||!prComprou())return '';
  return `<div class="prban" data-a="go" data-s="presente"><span class="ico">${ico(PR_TROFEU,'#17120a',20)}</span><div><div class="tt">Sorteio em andamento</div><div class="ss">Prêmio de até ${PR_PREMIO},00 · apenas ${PR_VAGAS} participantes</div></div><div class="dt">Sorteio em<b>${prFmt(alvo)}</b></div></div>`;
 }
 /* ---------- MERCADO LIVRE (funções em /api/ml) ---------- */
@@ -2188,19 +2189,19 @@ const VIEWS={
 presente(){
  const adm=AUTH.role==='admin';if(PR.demo===null)PR.demo=adm;
  const bonus=prAlvo(PR_BONUS),sorteio=prAlvo(PR_SORTEIO);
- const alvoS=adm&&!PR.demo?new Date(Date.now()+PR_SORTEIO*PR_DIA):sorteio;
+ const alvoS=adm&&!PR.demo?new Date(Date.now()+PR_SORTEIO*PR_DIA):prComprou()?sorteio:null;
  if(!PR.criado&&!adm)return head('Seu Presente','Carregando…');
  return `<div class="card" style="margin-bottom:16px"><div class="prhero"><div class="bx">${ico(PR_PRESENTE,'#17120a',26)}</div><div style="min-width:0"><h1 class="h1">Seu Presente</h1><p class="sub" style="margin:6px 0 0">Uma cortesia para quem entra no Forboox: um curso de tráfego e vendas, previsto para seis dias depois do seu cadastro.</p></div></div>
  ${bonus&&bonus>Date.now()?`<div style="margin-top:22px"><p class="prlbl">Seu bônus em</p>${prCd(bonus)}</div>`:''}</div>
  <div class="card" style="margin-bottom:16px"><b style="font-size:16px;display:flex;gap:8px;align-items:center">${ico('M22 10v6M2 10l10-5 10 5-10 5zM6 12v5c3 3 9 3 12 0v-5','#F2DB41',18)} O que vem no curso</b>
  <div class="prmods">${PR_MODS.map((m,i)=>`<div class="prmod"><i>${String(i+1).padStart(2,'0')}</i><h4>${m[0]}</h4><p>${m[1]}</p></div>`).join('')}</div></div>
  ${adm?`<div class="row" style="gap:8px;margin-bottom:12px;flex-wrap:wrap"><span class="prlbl" style="margin:0">Prévia do sorteio (só admin)</span><button class="btn sm ${PR.demo?'':'ghost'}" data-a="prDemo" data-v="1">Resultado</button><button class="btn sm ${PR.demo?'ghost':''}" data-a="prDemo" data-v="0">Cronômetro</button><button class="btn sm ghost" data-a="prVerAviso">Ver aviso de boas-vindas</button></div>`:''}
- <div class="card"><b style="font-size:16px;display:flex;gap:8px;align-items:center">${ico(PR_TROFEU,'#F2DB41',18)} ${adm&&PR.demo?'Resultado do sorteio':'Sorteio'}</b>
+ ${adm&&PR.demo||alvoS?`<div class="card"><b style="font-size:16px;display:flex;gap:8px;align-items:center">${ico(PR_TROFEU,'#F2DB41',18)} ${adm&&PR.demo?'Resultado do sorteio':'Sorteio'}</b>
  ${adm&&PR.demo?`<p class="muted" style="margin:8px 0 0">Prêmio de até ${PR_PREMIO},00 para o comprador número ${PR_COMPRADOR}.</p>
  <div class="pill warn" style="display:block;margin-top:14px;white-space:normal;padding:10px 12px;border-radius:12px;font-size:12.5px"><b>Demonstração.</b> Participantes e vencedor abaixo são fictícios, só para visualizar como o resultado aparece. Nada aqui foi sorteado.</div>
  <div class="prpeople">${Array.from({length:PR_VAGAS},(_,i)=>`<div class="prperson${i===6?' win':''}"><i>${i+1}</i>Participante ${String(i+1).padStart(2,'0')}${i===6?' · vencedor':''}</div>`).join('')}</div>`
  :alvoS?`<p class="muted" style="margin:8px 0 16px">Você está concorrendo a até ${PR_PREMIO},00. São somente ${PR_VAGAS} participantes. Faltam:</p>${prCd(alvoS)}<p class="muted" style="margin:14px 0 0;font-size:12.5px">Sorteio em ${prFmt(alvoS)}. Quando o tempo zerar, o contador apenas para em zero: o resultado não aparece sozinho nesta tela.</p>`:''}
- </div>`;
+ </div>`:''}`;
 },
 fornecedores(){
  if(AUTH.role!=='admin')return head('Fornecedores','Só o administrador gerencia fornecedores.');
