@@ -341,7 +341,11 @@ export async function salvarNoSupabase(produtos, opcoes = {}) {
 
   let sumiram = [];
   let erroSumidos = 0;
-  if (marcarIndisponiveis) {
+  // Trava: se a leitura do site do fornecedor veio incompleta (menos da metade
+  // dos produtos que já estão no banco), não marca nada como indisponível.
+  // Em 18/12/2026 a leitura trouxe só 3 produtos e escondeu 470 do catálogo.
+  const leituraIncompleta = existentes.length >= 20 && produtos.length < existentes.length * 0.5;
+  if (marcarIndisponiveis && !leituraIncompleta) {
     sumiram = existentes.filter((p) => {
       if (p.indisponivel_no_fornecedor) return false;
       if (p.estoque_manual) return false;
@@ -370,6 +374,7 @@ export async function salvarNoSupabase(produtos, opcoes = {}) {
     atualizados: atualizacoes.length - erroAtualizacao,
     sem_mudanca: semMudanca,
     marcados_indisponiveis: sumiram.length - erroSumidos,
+    ...(leituraIncompleta ? { trava_leitura_incompleta: `vieram ${produtos.length} de ${existentes.length}; nada foi marcado como indisponível` } : {}),
     erros: erroAtualizacao + erroSumidos,
   };
 }
