@@ -8,6 +8,7 @@
 //                                      (topic SUPORTE_PEDIDO) para o admin ver
 //   POST /api/admin/suportes          (admin) lista os pedidos de suporte
 //   POST /api/admin/suporte-atendido  (admin) { id } marca como atendido
+//   POST /api/admin/bump-compradores  (admin) quem comprou bump, telefones e suporte
 //   POST /api/admin/acesso-extra      { email, tipo:"anual"|"mensal" } quem comprou o
 //                                      "+1 acesso anual/mensal extra" libera 1 ano ou
 //                                      30 dias para outro e-mail (senha padrão 12345678
@@ -107,6 +108,33 @@ export async function suporteAtendido(req, res) {
   if (!id) return responder(res, 400, { erro: "Pedido inválido." });
   await db(`webhook_events?id=eq.${id}&topic=eq.SUPORTE_PEDIDO`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ processed_at: new Date().toISOString() }) });
   return responder(res, 200, { ok: true });
+}
+
+// (admin) Quem comprou order bump: compras pagas na ApplyFy com algum bump do Forboox,
+// com nome, e-mail e telefone da compra, o WhatsApp que a pessoa mandou no Suporte
+// Exclusivo (se mandou) e os acessos extras que ela já liberou.
+const BUMP_FORBOOX = /lista dos produtos mais vendidos|suporte exclusivo|grupo dos que mais faturam com o fornecedor|acesso (anual|mensal) extra/i;
+export async function bumpCompradores(req, res) {
+  if (req.method !== "POST") return responder(res, 405, { erro: "use POST" });
+  if (!(await soAdmin(req, res))) return;
+  const compras = (await db("webhook_events?marketplace=eq.applyfy&topic=eq.TRANSACTION_PAID&select=received_at,payload->client,payload->orderItems&order=received_at.desc&limit=1000")) || [];
+  const forboox = (await db("webhook_events?marketplace=eq.forboox&topic=in.(SUPORTE_PEDIDO,ACESSO_EXTRA)&select=id,topic,payload,received_at,processed_at&order=received_at.desc&limit=1000")) || [];
+  const lista = [];
+  for (const c of compras) {
+    const itens = (Array.isArray(c.orderItems) ? c.orderItems : []).map((i) => String(i?.product?.name || "").trim());
+    const bumps = itens.filter((n) => BUMP_FORBOOX.test(n));
+    if (!bumps.length) continue;
+    const email = String(c.client?.email || "").toLowerCase();
+    const sup = forboox.find((f) => f.topic === "SUPORTE_PEDIDO" && String(f.payload?.email || "").toLowerCase() === email);
+    const extras = forboox.filter((f) => f.topic === "ACESSO_EXTRA" && String(f.payload?.por || "").toLowerCase() === email).map((f) => ({ email: f.payload?.email, tipo: f.payload?.tipo, em: f.received_at }));
+    lista.push({
+      em: c.received_at, nome: c.client?.name || "", email, telefone: String(c.client?.phone || "").replace(/\D/g, ""),
+      bumps, plano: itens.filter((n) => !BUMP_FORBOOX.test(n)),
+      suporte: sup ? { id: sup.id, telefone: sup.payload?.telefone || "", em: sup.received_at, atendido: !!sup.processed_at } : null,
+      extras,
+    });
+  }
+  return responder(res, 200, { ok: true, compradores: lista });
 }
 
 async function authAdmin(caminho, opcoes = {}) {

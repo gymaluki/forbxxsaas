@@ -635,6 +635,12 @@ body:has(.qzbar) .fab{bottom:104px}
 .ppas-st .tag{font-size:11px;font-weight:700;color:#2ecc71}
 @media(max-width:900px){.ppas-steps{grid-template-columns:1fr 1fr}}@media(max-width:560px){.ppas{padding:18px}.ppas-steps{grid-template-columns:1fr}.ppas-pct{text-align:left}}
 .light .ppas-st{background:#f6f7f9}.light .ppas-k,.light .ppas-pct b{color:#a68a00}.light .ppas-st.ok h4{text-decoration-color:rgba(0,0,0,.35)}
+.cbsum{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.cbsum div{padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.cbsum b{display:block;font-size:20px;color:var(--g)}.cbsum span{font-size:12px;color:var(--mut)}
+.cbl{display:flex;flex-direction:column;gap:10px}.cbc{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.cbc.pend{border-color:rgba(242,219,65,.55)}.cbtop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.cbtop small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.cbchips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.cbchips span{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:99px;background:rgba(242,219,65,.12);color:var(--g)}
+.cbrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;margin-top:6px}.cbrow .k{color:var(--mut);min-width:118px}
+.light .cbsum b,.light .cbchips span{color:#8a7200}
 .light .qzbar{background:rgba(255,255,255,.92);border-color:rgba(10,15,25,.1);box-shadow:0 20px 50px rgba(10,15,25,.16)}
 .light .qztrilho{background:rgba(10,15,25,.08)}
 .light .qzpc .lu strong,.light .qzbar .tx small strong,.light .qzbar .vl strong{color:#12924f}
@@ -752,6 +758,7 @@ const BUMPS=[
  {k:'extra',id:'',nome:'GARANTA +1 ACESSO ANUAL EXTRA',desc:'Conhece alguém que também precisa de uma renda extra? Libere +1 acesso completo ao Forboox por 1 ano inteiro, por apenas R$97. Chame alguém para começar com você e vocês podem dividir o valor, deixando o investimento mais leve para cada um.',preco:97,link:'https://checkout.applyfy.com.br/checkout/cmx90oee8014201ofo4bni8mw?offer=ICQWIOQ',img:'/materiais/bump-extra.png',tela:'extra',tipo:'anual',so:'anual'},
  {k:'extraMensal',id:'',nome:'GARANTA +1 ACESSO MENSAL EXTRA',desc:'Conhece alguém que também precisa de uma renda extra? Libere +1 acesso completo ao Forboox por apenas R$97/mês. Chame alguém para começar com você e vocês podem dividir o valor, deixando o investimento mais leve para cada um.',preco:97,link:'https://checkout.applyfy.com.br/checkout/cmx8bkmj01ars01od42ykou0j?offer=UVU32VF',img:'/materiais/bump-extra-mensal.png',tela:'extra',tipo:'mensal',so:'mensal'},
 ];
+const CB={lista:null,f:'todos',carregando:false};
 const BM={tem:null,nomes:null,suporte:null,anual:false,mensal:false,extra:null,extraMensal:null,abrindo:'',pedidos:null,enviando:false};
 async function bumpCarregar(){if(!SB)return;try{const j=await api('/api/admin/meus-bumps');BM.tem=new Set(j.produtos||[]);BM.nomes=new Set((j.nomes||[]).map(bumpNorm));BM.suporte=j.suporte||null;BM.anual=!!j.anual;BM.mensal=!!j.mensal;BM.extra=j.extra||{comprados:0,usados:[]};BM.extraMensal=j.extraMensal||{comprados:0,usados:[]}}catch(e){BM.tem=new Set();BM.nomes=new Set()}if(S.screen==='bump'||(SUP.mode!=='supplier'&&S.logged&&!!prBanner()!==!!document.querySelector('#main .prban')))render();prAviso()}
 const bumpNorm=t=>String(t||'').toLowerCase().replace(/[.!\s]+$/,'').trim();
@@ -2170,11 +2177,11 @@ const NAV_SUP=[['',[['pedidos','Pedidos a separar','M2 3h3l2.5 12h11L21 7H6M9 20
 const TITLES={};NAV.forEach(g=>g[1].forEach(i=>TITLES[i[0]]=i[1]));
 function shell(){
  const sup=SUP.mode==='supplier';
- const NAVX0=sup?(SB?NAV_SUP_DB:NAV_SUP):(AUTH.role==='admin'&&SB?[[NAV[0][0],NAV[0][1].concat([['fornecedores','Fornecedores','M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8']])]]:NAV);
+ const NAVX0=sup?(SB?NAV_SUP_DB:NAV_SUP):(AUTH.role==='admin'&&SB?[[NAV[0][0],NAV[0][1].concat([['compradores','Compradores','M3 3h2l.4 2M7 13h10l4-8H5.4M7 13 5.4 5M7 13l-2.3 2.3c-.6.6-.2 1.7.7 1.7H17M17 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM9 19a2 2 0 1 1-4 0 2 2 0 0 1 4 0z'],['fornecedores','Fornecedores','M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8']])]]:NAV);
  const NAVX=!sup&&SB?[[NAVX0[0][0],NAVX0[0][1].concat([['presente','Presente',PR_TROFEU],['bump','Order Bump','M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z']])]].concat(NAVX0.slice(1)):NAVX0;
  // Vendedor: menu em blocos por momento (Vender, Acompanhar, Conta, Bônus).
  const NAVG=sup?NAVX:(()=>{const it=NAVX.flatMap(g=>g[1]),pega=ks=>ks.map(k=>it.find(i=>i[0]===k)).filter(Boolean);
-  const G=[['',['dashboard']],['VENDER',['catalogo','anuncios','kits','revisao']],['ACOMPANHAR',['pedidos','financeiro']],['CONTA',['integ','config','atend','fornecedores']],['BÔNUS',['presente','bump']]];
+  const G=[['',['dashboard']],['VENDER',['catalogo','anuncios','kits','revisao']],['ACOMPANHAR',['pedidos','financeiro']],['CONTA',['integ','config','atend','fornecedores','compradores']],['BÔNUS',['presente','bump']]];
   const usados=new Set(G.flatMap(g=>g[1])),resto=it.filter(i=>!usados.has(i[0]));
   const out=G.map(g=>[g[0],pega(g[1])]).filter(g=>g[1].length);if(resto.length)out[out.length-1][1].push(...resto);return out})();
  const side=NAVG.map(g=>(g[0]?`<div class="nav-h">${g[0]}</div>`:"")+g[1].map(i=>`<button class="nav ${S.screen===i[0]?'on':''}" data-a="go" data-s="${i[0]}" title="${i[1]}"><span style="display:flex;align-items:center;gap:12px">${ico(i[2],S.screen===i[0]?'#F2DB41':'#a9b2c3',19)}<span class="navlbl">${i[1]}${i[3]?`<em class="navtag">${i[3]}</em>`:''}</span></span></button>`).join('')).join('');
@@ -2235,6 +2242,30 @@ function rvLinhas(){
  }).sort((x,y)=>['fora','prejuizo','baixa','estoque','ok'].indexOf(x.sit)-['fora','prejuizo','baixa','estoque','ok'].indexOf(y.sit));
 }
 const VIEWS={
+compradores(){
+ if(AUTH.role!=='admin')return head('Compradores de bumps','Só o administrador vê esta tela.');
+ if(!CB.lista&&!CB.carregando){CB.carregando=true;apiAdm('bump-compradores').then(j=>{CB.lista=j.compradores||[]}).catch(e=>{CB.lista=[];toast(e.message)}).finally(()=>{CB.carregando=false;if(S.screen==='compradores')render()})}
+ const L=CB.lista||[],pend=L.filter(x=>x.suporte&&!x.suporte.atendido),semNum=L.filter(x=>x.bumps.some(b=>/suporte/i.test(b))&&!x.suporte);
+ const cont=re=>L.filter(x=>x.bumps.some(b=>re.test(b))).length;
+ const vis=CB.f==='pend'?pend:CB.f==='semnum'?semNum:L;
+ const zap=t=>{t=String(t||'').replace(/\D/g,'');return t?`https://wa.me/${t.length<=11?'55':''}${t}`:''};
+ const dt=d=>new Date(d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+ return head('Compradores de bumps','Quem comprou order bump, com telefone para contato e o WhatsApp mandado no Suporte Exclusivo.',`<button class="btn ghost" data-a="cbRecarregar">Atualizar</button>`)+
+ (!CB.lista?'<p class="muted">Carregando…</p>':`<div class="cbsum">
+  <div><b>${L.length}</b><span>compras com bump</span></div><div><b>${cont(/lista dos produtos/i)}</b><span>Lista mais vendidos</span></div>
+  <div><b>${cont(/suporte/i)}</b><span>Suporte exclusivo</span></div><div><b>${cont(/grupo/i)}</b><span>Grupo VIP</span></div><div><b>${cont(/acesso .* extra/i)}</b><span>+1 acesso extra</span></div></div>
+ <div class="row" style="gap:8px;margin-bottom:14px;flex-wrap:wrap">
+  <button class="btn sm ${CB.f==='todos'?'':'ghost'}" data-a="cbFiltro" data-f="todos">Todos (${L.length})</button>
+  <button class="btn sm ${CB.f==='pend'?'':'ghost'}" data-a="cbFiltro" data-f="pend">Suporte para atender (${pend.length})</button>
+  <button class="btn sm ${CB.f==='semnum'?'':'ghost'}" data-a="cbFiltro" data-f="semnum">Suporte sem número ainda (${semNum.length})</button></div>
+ ${!vis.length?'<p class="muted">Nada por aqui.</p>':`<div class="cbl">${vis.map(x=>`<div class="cbc${x.suporte&&!x.suporte.atendido?' pend':''}">
+  <div class="cbtop"><div style="min-width:0"><b>${esc(x.nome||x.email)}</b><small>${esc(x.email)} · comprou em ${dt(x.em)}</small></div>${x.plano.length?`<small>${esc(x.plano.join(' + '))}</small>`:''}</div>
+  <div class="cbchips">${x.bumps.map(b=>`<span>${esc(b)}</span>`).join('')}</div>
+  <div class="cbrow"><span class="k">Telefone da compra</span>${x.telefone?`<a class="btn ghost sm" href="${zap(x.telefone)}" target="_blank" rel="noopener">WhatsApp ${esc(x.telefone)}</a>`:'<span class="muted">não informado</span>'}</div>
+  ${x.bumps.some(b=>/suporte/i.test(b))?`<div class="cbrow"><span class="k">Suporte exclusivo</span>${x.suporte?`<a class="btn sm" href="${zap(x.suporte.telefone)}" target="_blank" rel="noopener">WhatsApp ${esc(x.suporte.telefone)}</a><small class="muted">enviado ${dt(x.suporte.em)}</small>${x.suporte.atendido?'<span style="color:#3fd18f;font-weight:700">Atendido</span>':`<button class="btn ghost sm" data-a="cbAtendido" data-id="${x.suporte.id}">Marcar atendido</button>`}`:'<span class="muted">ainda não mandou o número no painel</span>'}</div>`:''}
+  ${x.extras.length?`<div class="cbrow"><span class="k">Acessos extras</span>${x.extras.map(e=>`<span>${esc(e.email)} (${e.tipo==='mensal'?'mensal':'anual'})</span>`).join(' · ')}</div>`:x.bumps.some(b=>/acesso .* extra/i.test(b))?'<div class="cbrow"><span class="k">Acessos extras</span><span class="muted">ainda não liberou</span></div>':''}
+ </div>`).join('')}</div>`}`);
+},
 presente(){
  const adm=AUTH.role==='admin';if(PR.demo===null)PR.demo=adm;
  const bonus=prAlvo(PR_BONUS),sorteio=prAlvo(PR_SORTEIO);
@@ -2722,6 +2753,9 @@ function demoCard(){
  <small class="ppnota">Status aceitos: Novo, Em separação, Despachado, Entregue, Cancelado, Devolvido.</small>
  <div class="row" style="gap:8px;margin-top:14px"><button class="btn" data-a="demoSalvar">Salvar painel</button><button class="btn ghost" data-a="go" data-s="dashboard">Ver Dashboard</button></div></div>`}
 const A={
+ cbFiltro(d){CB.f=d.f;render()},
+ cbRecarregar(){CB.lista=null;render()},
+ async cbAtendido(d){try{await apiAdm('suporte-atendido',{id:+d.id});const x=(CB.lista||[]).find(c=>c.suporte&&c.suporte.id==d.id);if(x)x.suporte.atendido=true;BM.pedidos=null;render()}catch(e){toast(e.message)}},
  prOk(){closeModal()},
  prDemo(d){PR.demo=d.v==='1';render()},
  prVerAviso(){prAviso(true)},
@@ -2787,7 +2821,7 @@ const A={
  menu(){S.menu=!S.menu;render()},
  login(){S.logged=true;S.user=S.user||'Minha loja';render()},
  authMode(){AUTH.mode=AUTH.mode==='signup'?'login':'signup';render()},
- logout(){PR.criado=null;PR.demo=null;DM.v=null;DM.ed=null;BM.tem=null;BM.nomes=null;BM.suporte=null;BM.pedidos=null;BM.abrindo='';if(SB){SB.auth.signOut();S.my=[];S.orders=[];SUP.orders=[];S.dbAds=null;S.mlAcc=[];S.contaML=null;S.forn=null;S.pend=null;S.chs=null;S.devs=null;S.codHoje=null;DV.lista=null;DV.achadas=null;EQ.lista=null;EQ.busca="";FX.lista=null;FX.obs={};S.flex=null;S.endForn=null;EQ.filtro="todos";EQ.novo=false;PT.lista=[];PT.estado='nada';PT.conhecidos=null;PT.novos=0;PT.cfg=null;PT.cfgEstado='nada'}S.logged=false;AUTH.role='seller';SUP.mode='seller';S.screen='dashboard';S.tk=null;render();if(window.name==='embed')parent.postMessage('axion-close','*')},
+ logout(){CB.lista=null;PR.criado=null;PR.demo=null;DM.v=null;DM.ed=null;BM.tem=null;BM.nomes=null;BM.suporte=null;BM.pedidos=null;BM.abrindo='';if(SB){SB.auth.signOut();S.my=[];S.orders=[];SUP.orders=[];S.dbAds=null;S.mlAcc=[];S.contaML=null;S.forn=null;S.pend=null;S.chs=null;S.devs=null;S.codHoje=null;DV.lista=null;DV.achadas=null;EQ.lista=null;EQ.busca="";FX.lista=null;FX.obs={};S.flex=null;S.endForn=null;EQ.filtro="todos";EQ.novo=false;PT.lista=[];PT.estado='nada';PT.conhecidos=null;PT.novos=0;PT.cfg=null;PT.cfgEstado='nada'}S.logged=false;AUTH.role='seller';SUP.mode='seller';S.screen='dashboard';S.tk=null;render();if(window.name==='embed')parent.postMessage('axion-close','*')},
  back(){parent.postMessage('axion-close','*')},
  mbg(d,e){if(e.target.classList.contains('modalbg'))closeModal()},
  close(){closeModal()},
