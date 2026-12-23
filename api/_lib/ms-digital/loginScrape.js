@@ -9,7 +9,11 @@
 import { htmlParaTexto, extrairCamposTexto, extrairDescricaoBreve, normalizarPeso } from "./parse.js";
 import { mapComLimite } from "./concurrency.js";
 
-const URL_LOJA = "https://msdigitaldrop.com.br/c/dropshippingsp";
+// Qual CD da MS Digital ler: "sp" (padrão) ou "rj". Em dez/2026 o CD SP entrou
+// de férias e a loja dele passou a listar só 3 produtos; MSDIGITAL_CD=rj na Vercel
+// faz a sincronização ler o CD RJ enquanto isso.
+const CD = (process.env.MSDIGITAL_CD || "sp").toLowerCase() === "rj" ? "rj" : "sp";
+const URL_LOJA = `https://msdigitaldrop.com.br/c/dropshipping${CD}`;
 // Testado localmente: a loja parece serializar requisicoes da mesma sessao
 // (provavel lock de sessao do CodeIgniter no servidor) -- mais concorrencia
 // nao acelera e chegou a piorar. Mantido baixo so para nao desperdicar

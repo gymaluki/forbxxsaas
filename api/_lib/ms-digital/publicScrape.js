@@ -8,7 +8,8 @@
 import { extrairCamposTexto, extrairPreco, extrairDescricaoBreve } from "./parse.js";
 import { mapComLimite } from "./concurrency.js";
 
-const BASE_URL = "https://msdigitaldrop.com.br/c/dropshippingsp";
+const CD = (process.env.MSDIGITAL_CD || "sp").toLowerCase() === "rj" ? "rj" : "sp"; // ver loginScrape.js
+const BASE_URL = `https://msdigitaldrop.com.br/c/dropshipping${CD}`;
 const CATALOGO_URL = `${BASE_URL}/catalogo.md`;
 const CATALOGO_URL_VAREJO = "https://msdigitaldrop.com.br/c/varejosp/catalogo.md";
 const LLMS_TXT_URL = "https://msdigitaldrop.com.br/llms.txt";
@@ -205,7 +206,7 @@ export async function extrairViaFeedPublico() {
 // URL padrao (catalogo.md) mude no futuro.
 export async function extrairViaLlmsTxt() {
   const texto = await buscarTexto(LLMS_TXT_URL);
-  const m = texto.match(/https:\/\/msdigitaldrop\.com\.br\/c\/dropshippingsp\/catalogo\.md/);
+  const m = texto.match(new RegExp(`https://msdigitaldrop\\.com\\.br/c/dropshipping${CD}/catalogo\\.md`));
   const urlCatalogo = m ? m[0] : CATALOGO_URL;
   return rasparCatalogoPublico(urlCatalogo);
 }
