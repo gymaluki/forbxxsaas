@@ -13,7 +13,10 @@ import { mapComLimite } from "./concurrency.js";
 // de férias e a loja dele passou a listar só 3 produtos; MSDIGITAL_CD=rj na Vercel
 // faz a sincronização ler o CD RJ enquanto isso.
 const CD = (process.env.MSDIGITAL_CD || "sp").toLowerCase() === "rj" ? "rj" : "sp";
-const URL_LOJA = `https://msdigitaldrop.com.br/c/dropshipping${CD}`;
+// A loja do CD RJ tem um id no caminho (dropshippingrj/21968149888); a de SP
+// é só o slug. Por isso o caminho é mapeado, não montado só com o CD.
+const CAMINHO_LOJA = CD === "rj" ? "dropshippingrj/21968149888" : "dropshippingsp";
+const URL_LOJA = `https://msdigitaldrop.com.br/c/${CAMINHO_LOJA}`;
 // Testado localmente: a loja parece serializar requisicoes da mesma sessao
 // (provavel lock de sessao do CodeIgniter no servidor) -- mais concorrencia
 // nao acelera e chegou a piorar. Mantido baixo so para nao desperdicar

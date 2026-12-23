@@ -9,7 +9,9 @@ import { extrairCamposTexto, extrairPreco, extrairDescricaoBreve } from "./parse
 import { mapComLimite } from "./concurrency.js";
 
 const CD = (process.env.MSDIGITAL_CD || "sp").toLowerCase() === "rj" ? "rj" : "sp"; // ver loginScrape.js
-const BASE_URL = `https://msdigitaldrop.com.br/c/dropshipping${CD}`;
+// ver loginScrape.js: a loja do RJ tem id no caminho, a de SP não.
+const CAMINHO_LOJA = CD === "rj" ? "dropshippingrj/21968149888" : "dropshippingsp";
+const BASE_URL = `https://msdigitaldrop.com.br/c/${CAMINHO_LOJA}`;
 const CATALOGO_URL = `${BASE_URL}/catalogo.md`;
 const CATALOGO_URL_VAREJO = "https://msdigitaldrop.com.br/c/varejosp/catalogo.md";
 const LLMS_TXT_URL = "https://msdigitaldrop.com.br/llms.txt";
