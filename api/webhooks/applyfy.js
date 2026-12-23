@@ -5,7 +5,8 @@
 //
 // Formato confirmado com um evento de teste real da ApplyFy em 05/12/2026:
 // { event: "TRANSACTION_PAID", client: { email }, transaction: { id, status },
-//   subscription: { intervalType: "MONTHS"|"YEARS", intervalCount } }
+//   orderItems: [{ product: { name } }] }
+// O plano sai do nome do produto: em venda real "subscription" vem null.
 // Só processa o evento TRANSACTION_PAID; os outros (chargeback, reembolso
 // etc., que também chegam nessa mesma URL) são só confirmados, sem ação.
 //
@@ -48,14 +49,18 @@ export default async function handler(req, res) {
   const idEvento = String(corpo.transaction?.id || corpo.orderId || "");
   if (!idEvento) return responder(res, 400, { erro: "Faltou o id da transação no payload (pra evitar duplicar)." });
 
-  const jaProcessado = await db(`webhook_events?marketplace=eq.applyfy&idempotency_key=eq.${idEvento}&select=id`);
+  // Os eventos de uma mesma venda (criada, paga, reembolsada) têm o mesmo id de
+  // transação. O pagamento usa o id puro; os outros levam o nome do evento, para
+  // um não fazer o outro ser descartado como repetido.
+  const chave = corpo.event === "TRANSACTION_PAID" ? idEvento : `${corpo.event}:${idEvento}`;
+  const jaProcessado = await db(`webhook_events?marketplace=eq.applyfy&idempotency_key=eq.${encodeURIComponent(chave)}&select=id`);
   if (Array.isArray(jaProcessado) && jaProcessado.length) {
     return responder(res, 200, { ok: true, repetido: true });
   }
   await db("webhook_events", {
     method: "POST",
     headers: { Prefer: "return=minimal" },
-    body: JSON.stringify({ marketplace: "applyfy", topic: corpo.event || null, external_user_id: corpo.client?.email || null, idempotency_key: idEvento, payload: corpo }),
+    body: JSON.stringify({ marketplace: "applyfy", topic: corpo.event || null, external_user_id: corpo.client?.email || null, idempotency_key: chave, payload: corpo }),
   });
 
   // Só concede/renova acesso em pagamento confirmado; os outros eventos
@@ -64,14 +69,18 @@ export default async function handler(req, res) {
     return responder(res, 200, { ok: true, ignorado: true });
   }
 
+  // A mesma conta ApplyFy vende Site IA, order bumps etc.; só os planos do Forboox dão acesso aqui.
+  const planos = (Array.isArray(corpo.orderItems) ? corpo.orderItems : [])
+    .map((i) => String(i?.product?.name || ""))
+    .filter((nome) => /forboox/i.test(nome) && !/extra/i.test(nome));
+  if (!planos.length) return responder(res, 200, { ok: true, ignorado: true });
+
   const email = String(corpo.client?.email || "").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return responder(res, 400, { erro: "E-mail inválido no payload." });
 
-  const intervalType = String(corpo.subscription?.intervalType || "MONTHS").toUpperCase();
-  const intervalCount = Number(corpo.subscription?.intervalCount) || 1;
-  const anual = intervalType.startsWith("YEAR");
+  const anual = planos.some((nome) => /anual/i.test(nome));
   const plano = anual ? "anual" : "mensal";
-  const dias = (anual ? 365 : 30) * intervalCount;
+  const dias = anual ? 365 : 30;
 
   let usuario = await buscarUsuarioPorEmail(email);
   let criado = false;
