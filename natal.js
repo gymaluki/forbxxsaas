@@ -88,15 +88,17 @@
   };
   const oval = (x, y, r, cor) => { ctx.fillStyle = cor; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.fill(); };
   let x = null, altura = 70, rastro = [];
-  const voo = (dt, t) => {
+  const voo = (dt, t, r) => {
     const larg = Math.max(300, Math.min(640, W * .46)), alt = larg * 239 / 681;
     treno.style.width = larg + 'px';
     animar(t * 8);
     if (x === null) x = -larg * .5;
     x += dt * Math.max(100, W / 11);
-    if (x > W + 200) { x = -larg - Math.random() * 500; altura = 60 + Math.random() * Math.max(0, H * .35); }
-    const y = altura + Math.sin(x / 240) * 28, giro = Math.cos(x / 240) * 2.5;
+    if (x > W + 200) { x = -larg - Math.random() * 500; altura = 20 + Math.random() * Math.max(0, r.height - alt - 80); }
+    const y = r.top + altura + Math.sin(x / 240) * 18, giro = Math.cos(x / 240) * 2.5;
     treno.style.transform = `translate3d(${x}px,${y}px,0) rotate(${giro}deg)`;
+    const c0 = v => Math.max(0, v);
+    treno.style.clipPath = `inset(${c0(r.top - y)}px ${c0(x + larg - r.right)}px ${c0(y + alt - r.bottom)}px ${c0(r.left - x)}px)`;
     for (let i = 0; i < 2; i++) rastro.push({ x: x + larg * .12 + Math.random() * 30, y: y + alt * (.55 + Math.random() * .25), v: 1, r: .6 + Math.random() * 1.8 });
     rastro = rastro.filter(p => (p.v -= dt * .6) > 0);
     for (const p of rastro) { p.x -= dt * 30; p.y += dt * 10; ctx.globalAlpha = p.v; oval(p.x, p.y, p.r, '#bfe3ff'); }
@@ -107,7 +109,12 @@
   requestAnimationFrame(function quadro(agora) {
     const dt = Math.min((agora - antes) / 1000, .05), t = agora / 1000; antes = agora;
     ctx.clearRect(0, 0, W, H);
-    voo(dt, t);
+    /* só aparece na área dos planos (elemento com data-natal-zona) */
+    const zona = document.querySelector('[data-natal-zona]'), r = zona && zona.getBoundingClientRect();
+    if (!r || r.bottom < 0 || r.top > H || !r.height) { cv.style.visibility = treno.style.visibility = 'hidden'; requestAnimationFrame(quadro); return; }
+    cv.style.visibility = treno.style.visibility = 'visible';
+    cv.style.clipPath = `inset(${Math.max(0, r.top)}px ${Math.max(0, W - r.right)}px ${Math.max(0, H - r.bottom)}px ${Math.max(0, r.left)}px)`;
+    voo(dt, t, r);
     for (const f of neve) {
       f.y += f.v * dt; f.x += (Math.sin(t * .8 + f.f) * 14 + 8) * dt;
       if (f.y > H + 8) { f.y = -8; f.x = Math.random() * W; }
