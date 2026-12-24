@@ -230,7 +230,7 @@ export async function salvarNoSupabase(produtos, opcoes = {}) {
     url,
     chave,
     `${TABELA}?fornecedor=eq.${encodeURIComponent(FORNECEDOR)}` +
-      "&select=id,name,fornecedor_produto_id,indisponivel_no_fornecedor,description,category,image_url,images,cost,stock,altura_cm,largura_cm,comprimento_cm,peso_g,estoque_manual,custo_manual"
+      "&select=id,name,fornecedor_produto_id,indisponivel_no_fornecedor,description,category,image_url,images,cost,stock,altura_cm,largura_cm,comprimento_cm,peso_g,estoque_manual,custo_manual,entregue_por"
   );
 
   const mapaPorId = new Map();
@@ -263,6 +263,12 @@ export async function salvarNoSupabase(produtos, opcoes = {}) {
     }
     // Duas entradas da coleta nunca atualizam a mesma linha.
     if (existente && jaUsadas.has(existente.id)) existente = null;
+
+    // Produto de entrega propria: a loja da MS Digital nao manda mais nele.
+    if (existente && existente.entregue_por && existente.entregue_por !== "MS Digital") {
+      jaUsadas.add(existente.id);
+      continue;
+    }
 
     const campos = montarCamposAtuais(produto);
     // O fornecedor ajustou à mão no Portal: a loja não manda mais nesse campo
@@ -347,6 +353,7 @@ export async function salvarNoSupabase(produtos, opcoes = {}) {
   const leituraIncompleta = existentes.length >= 20 && produtos.length < existentes.length * 0.5;
   if (marcarIndisponiveis && !leituraIncompleta) {
     sumiram = existentes.filter((p) => {
+      if (p.entregue_por && p.entregue_por !== "MS Digital") return false;
       if (p.indisponivel_no_fornecedor) return false;
       if (p.estoque_manual) return false;
       if (p.fornecedor_produto_id && idsHoje.has(String(p.fornecedor_produto_id))) return false;
