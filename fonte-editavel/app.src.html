@@ -734,7 +734,9 @@ async function doLogin(email,pw){
  if(!SB)return {role:'seller',nome:null};
  let {data,error}=await SB.auth.signInWithPassword({email,password:pw});
  if(error&&/invalid login/i.test(error.message)){
-  const {data:valido}=await SB.rpc('codigo_promocional_valido',{p_codigo:pw}).catch(()=>({data:false}));
+  // SB.rpc() não tem .catch(): o erro virava "Sem conexão com o servidor" a cada senha errada.
+  let valido=false;
+  try{ ({data:valido}=await SB.rpc('codigo_promocional_valido',{p_codigo:pw})); }catch(e){}
   if(valido){
    let r;
    try{
