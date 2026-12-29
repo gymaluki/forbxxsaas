@@ -239,24 +239,47 @@ tr:last-child td{border-bottom:0}
 .ppdegrau{display:flex;gap:10px;margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(242,219,65,.07);border:1px solid rgba(242,219,65,.3)}
 .ppdegrau b{display:block;color:var(--g2);font-size:13.5px}.ppdegrau span{display:block;font-size:12.5px;color:#d9d2b8;margin:3px 0 8px;line-height:1.45}
 .ppdegrau button{border:1px solid var(--g);background:transparent;color:var(--g2);border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:600;cursor:pointer}
-.ppres{margin:16px 0 4px;padding:16px;border-radius:14px;background:linear-gradient(135deg,rgba(63,209,143,.16),rgba(63,209,143,.04));border:1px solid rgba(63,209,143,.3);display:grid;grid-template-columns:1fr auto;align-items:baseline;row-gap:2px}
-.ppres span{font-size:12.5px;color:#9fe6c4;grid-column:1}
-.ppres b{grid-column:1;font-size:30px;letter-spacing:-.8px;color:#3fd18f;line-height:1.1}
-.ppres em{grid-column:2;grid-row:2;font-style:normal;font-size:13px;color:#9fe6c4}
-.ppres.ruim{background:linear-gradient(135deg,rgba(240,106,106,.16),rgba(240,106,106,.04));border-color:rgba(240,106,106,.35)}
-.ppres.ruim span,.ppres.ruim em{color:#ffb3b3}.ppres.ruim b{color:var(--bad)}
-.pplista{margin-top:10px}
-.ppln{display:flex;justify-content:space-between;padding:7px 2px;font-size:13.5px;color:var(--mut)}
-.ppln span:last-child{color:#dfe4ee;font-variant-numeric:tabular-nums}
-.ppln.forte{color:#fff;font-weight:600}.ppln.forte span:last-child{color:#fff}
+.ppr{margin:16px 0 4px;padding:18px;border-radius:16px;background:linear-gradient(160deg,rgba(63,209,143,.13),rgba(63,209,143,.02) 60%);border:1px solid rgba(63,209,143,.28)}
+.ppr.ruim{background:linear-gradient(160deg,rgba(240,106,106,.14),rgba(240,106,106,.02) 60%);border-color:rgba(240,106,106,.35)}
+.ppr-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.ppr-top>div:first-child span{display:block;font-size:12.5px;color:#9fe6c4;margin-bottom:2px}
+.ppr-top>div:first-child b{display:block;font-size:34px;letter-spacing:-1px;line-height:1.05;color:#3fd18f;font-variant-numeric:tabular-nums}
+.ppr.ruim .ppr-top>div:first-child span{color:#ffb3b3}.ppr.ruim .ppr-top>div:first-child b{color:var(--bad)}
+.ppr-pct{text-align:right;flex:none}
+.ppr-pct b{display:block;font-size:20px;color:var(--txt);font-variant-numeric:tabular-nums;line-height:1.1}
+.ppr-pct span{display:block;font-size:11.5px;color:var(--mut);margin:1px 0 5px}
+.ppr-selo{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;letter-spacing:.2px}
+.ppr-selo.otima{background:rgba(63,209,143,.16);color:#3fd18f}.ppr-selo.boa{background:rgba(242,219,65,.15);color:var(--g2)}
+.ppr-selo.baixa{background:rgba(255,159,67,.15);color:#ffb366}.ppr-selo.prej{background:rgba(240,106,106,.16);color:#ff8a8a}
+.ppbar{display:flex;height:12px;border-radius:999px;overflow:hidden;margin:16px 0 14px;background:rgba(255,255,255,.06);gap:2px}
+.ppbar i{display:block;height:100%;min-width:3px;transition:width .35s ease}
+.ppleg{display:grid;gap:2px}
+.ppleg-l{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:10px;padding:6px 2px;font-size:13.5px;color:var(--mut)}
+.ppleg-l .dot{width:9px;height:9px;border-radius:3px}
+.ppleg-l>span:nth-child(2){display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:3px;min-width:0}.ppleg-l .ppselo2{margin-left:0}
+.ppleg-l .pc{font-size:12px;color:var(--mut2);font-variant-numeric:tabular-nums;min-width:40px;text-align:right}
+.ppleg-l .vl{color:#dfe4ee;font-variant-numeric:tabular-nums;min-width:70px;white-space:nowrap;text-align:right}
+.ppleg-l.luc{margin-top:4px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.1);color:var(--txt);font-weight:600}
+.ppleg-l.luc .vl{color:#3fd18f}.ppr.ruim .ppleg-l.luc .vl{color:var(--bad)}
+.pptot{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px;font-size:13px;color:var(--mut)}
+.pptot b{font-size:15px;color:var(--txt);font-variant-numeric:tabular-nums}
+.ppmetas{margin-bottom:14px}
+.ppmetas>span{display:block;font-size:12.5px;color:var(--mut);margin-bottom:8px;font-weight:500}
+.ppmetas-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ppmetas-g button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.025);cursor:pointer;color:var(--txt);transition:border-color .15s,background .15s}
+.ppmetas-g button b{font-size:15px}.ppmetas-g button small{font-size:11.5px;color:#3fd18f;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ppmetas-g button:hover{border-color:rgba(242,219,65,.5)}
+.ppmetas-g button.on{border-color:var(--g);background:rgba(242,219,65,.1);box-shadow:0 0 0 1px var(--g) inset}
+.ppmetas-g button.on b{color:var(--g2)}
+@media(max-width:420px){.ppr-top>div:first-child b{font-size:29px}.ppmetas-g{gap:6px}.ppmetas-g button{padding:9px 4px}}
 .pplg{width:100%;padding:14px 16px;font-size:15px;border-radius:12px;margin-top:16px;font-weight:700}
 .ppdica{color:#ffbf80;font-size:12.5px;margin:10px 0 0;min-height:0}.ppdica:empty{display:none}
 .ppaviso{display:flex;gap:8px;align-items:center;color:#ffbf80;font-size:13px;margin-top:12px}
 .ppaviso.grande{background:rgba(255,159,67,.08);border:1px solid rgba(255,159,67,.3);border-radius:12px;padding:12px 14px;margin:0 0 18px;font-size:14px}
 .pperro{display:flex;gap:12px;align-items:flex-start;background:rgba(240,106,106,.08);border:1px solid rgba(240,106,106,.4);border-radius:14px;padding:14px 16px;margin-bottom:18px}
 .pperro b{display:block;color:#ff9c9c;margin-bottom:2px}.pperro span{color:#ffd6d6;line-height:1.5}
-.light .pphero h1,.light .ppchips b,.light .ppadd b,.light .ppln.forte span{color:#10141c!important}
-.light .ppgrupo{background:#fff}.light .ppchips>span{color:#3a4252}.light .ppln span:last-child{color:#10141c}
+.light .pphero h1,.light .ppchips b,.light .ppadd b{color:#10141c!important}
+.light .ppgrupo{background:#fff}.light .ppchips>span{color:#3a4252}.light .ppleg-l .vl{color:#10141c}.light .ppr-top>div:first-child span{color:#12924f}.light .ppr-top>div:first-child b,.light .ppleg-l.luc .vl{color:#12924f!important}.light .ppr.ruim .ppr-top>div:first-child b,.light .ppr.ruim .ppleg-l.luc .vl{color:#d64545!important}.light .ppr-pct b,.light .pptot b{color:#10141c}.light .ppbar{background:rgba(10,15,25,.08)}.light .ppleg-l.luc{border-top-color:rgba(10,15,25,.14)}.light .ppmetas-g button{border-color:rgba(10,15,25,.14);background:#fff}.light .ppmetas-g button.on b{color:#6b5a00}.light .ppmetas-g button small{color:#12924f}
 @media(max-width:980px){.prep{grid-template-columns:1fr}.ppside{position:static}}
 @media(max-width:560px){.pphero{flex-direction:column;align-items:flex-start}.ppfoto.capa{grid-column:span 2;grid-row:span 2}}
 .pubov{position:fixed;inset:0;z-index:60;background:rgba(5,7,11,.85);backdrop-filter:blur(6px);display:grid;place-items:center;padding:20px;animation:pubentra .2s ease-out}
@@ -546,7 +569,7 @@ tr:hover>td{background:rgba(255,255,255,.02)}
 .qzcard input:not([type=file]),.qzcard textarea{padding:13px 14px;border-radius:12px;font-size:14.5px}
 .qzcard textarea{resize:vertical;line-height:1.6}
 .qzcard .pptipos{margin-bottom:0}
-.qzcard .ppres{margin-top:0}
+.qzcard .ppr{margin-top:0}
 .qzkitc{margin-bottom:18px}
 .qzkitc .ppsec-h{margin-bottom:14px}
 .qzdica{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:13px;background:rgba(242,219,65,.06);border:1px solid rgba(242,219,65,.2);font-size:12.5px;color:var(--mut);line-height:1.55}
@@ -649,7 +672,7 @@ body:has(.qzbar) .fab{bottom:104px}
 .light .qzpc .lu{border-top-color:rgba(10,15,25,.1)}
 .light .qzetapa.agora .n{color:#17120a!important}
 .light .qzop{border-color:rgba(10,15,25,.09);background:#fff}.light .qzop .ilu{background:radial-gradient(70% 90% at 50% 100%,rgba(242,219,65,.26),transparent 70%),#f6f7f9}.light .qzop .ilu::before{background-image:radial-gradient(rgba(10,15,25,.09) 1px,transparent 1px)}.light .qzop .mock,.light .qzop .pilha .f{box-shadow:0 14px 30px rgba(10,15,25,.16)}.light .qzop .tp em{border-color:rgba(10,15,25,.14)}.light .qzcard-h .ps{color:#8a7400}.light .qzguia span{border-color:rgba(10,15,25,.12)}.light .qzguia span.on{color:#10141c}.light .qzguia span.ok{color:#3a4252}.light .qzguia i{background:rgba(10,15,25,.06)}
-.light .qzcard .pptipo{border-color:rgba(10,15,25,.14)}.light .qzcard .ppatalhos button{color:#3a4252;border-color:rgba(10,15,25,.18)}.light .qzcard .ppatalhos button.on{color:#6b5a00;border-color:var(--g)}.light .qzcard .ppres span,.light .qzcard .ppres em{color:#12924f}
+.light .qzcard .pptipo{border-color:rgba(10,15,25,.14)}.light .qzcard .ppatalhos button{color:#3a4252;border-color:rgba(10,15,25,.18)}.light .qzcard .ppatalhos button.on{color:#6b5a00;border-color:var(--g)}
 
 /* ---- Natal (decoração visual) ---- */
 #xmas{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
@@ -1842,16 +1865,30 @@ function anBotoes(){
  const b2=$('#anRas');if(b2)b2.disabled=AN.busy||ruim||AN.enviando>0;
  const dica=$('#anDica');if(dica){const f=[];if(!conta&&AN.modo!=='publicado')f.push('conectar o Mercado Livre em Integrações');if(!AN.fotos.length)f.push('colocar uma foto');if(anFaltaDado())f.push('preencher os dados pedidos');if(c&&ruim)f.push('ajustar o preço');dica.textContent=f.length?'Para publicar falta: '+f.join(', ')+'.':''}
 }
+/* Atalhos de meta de lucro: cada botão mostra quanto sobra em reais naquela meta. */
+const AN_METAS=[15,20,30,40];
+function anMetasH(){return `<div class="ppmetas"><span>Meta de lucro</span><div class="ppmetas-g">${AN_METAS.map(v=>`<button type="button" data-a="anAtalho" data-v="${v}"><b>${v}%</b><small>—</small></button>`).join('')}</div></div>`}
+function anLucroDaMeta(custo,meta){const op=anOp(0);op.rapido=AN.rapido;const p=TX.precoParaMargem(custo,meta,op);if(!p)return '—';return '+'+brl(TX.venda(p,custo,anOp(p)).luc)}
 function anDesenha(){
  const c=anCalc(),el=$('#anCalc');if(!el)return;
  if(!c){el.innerHTML='';return}
  const ruim=!(c.preco>0)||c.luc<=0;
  const selo=x=>`<i class="ppselo2 ${x?'ex':''}">${x?'exato':'estimado'}</i>`;
- const ln=(l,v,s)=>`<div class="ppln${s?' '+s:''}"><span>${l}</span><span>${v}</span></div>`;
  const deg=!ruim&&TX.degrau79(c.preco,c.custo,anOp(c.preco));
  const fr=$('#anFrete');if(fr){fr.innerHTML=c.preco>=TX.GRATIS?`<div class="ppfrete-ob">${pico('ok','#3fd18f',14)} Frete grátis pro comprador (obrigatório a partir de R$ 79)</div>`:`<div class="ppseg">${[[0,'Comprador paga'],[1,'Grátis rápido']].map(([v,t])=>`<button data-a="anRapido" data-v="${v}" class="${(+AN.rapido)===v?'on':''}">${t}</button>`).join('')}</div><small class="ppnota" style="margin-top:6px">${AN.rapido?'Você paga o frete rápido do comprador. Vende mais, mas sai mais caro.':'O ML ainda cobra um custo de envio por venda, mesmo abaixo de R$ 79.'}</small>`}
- el.innerHTML=`<div class="ppres${ruim?' ruim':''}"><span>${ruim?'Prejuízo por venda':'Você ganha por venda'}</span><b>${brl(c.luc)}</b><em>${(c.pct*100).toFixed(1).replace('.',',')}% do preço</em></div>
- <div class="pplista">${ln('Preço de venda',brl(c.preco),'forte')}${ln('Custo do produto','− '+brl(c.custo))}${ln('Comissão ML ('+(c.preco>0?(c.com/c.preco*100).toFixed(1).replace('.',','):'0')+'%) '+selo(c.exataTaxa),'− '+brl(c.com))}${ln('Envio do ML '+selo(c.exatoEnvio),'− '+brl(c.fr))}${c.imp?ln('Imposto ('+String(AN.imposto).replace('.',',')+'%)','− '+brl(c.imp)):''}</div>
+ const pc=v=>c.preco>0?(v/c.preco*100).toFixed(1).replace('.',',')+'%':'—';
+ const partes=[['Custo do produto',c.custo,'#5d6884',''],['Comissão ML',c.com,'#F2DB41',selo(c.exataTaxa)],['Envio do ML',c.fr,'#6ea8fe',selo(c.exatoEnvio)]];
+ if(c.imp)partes.push(['Imposto ('+String(AN.imposto).replace('.',',')+'%)',c.imp,'#b18cff','']);
+ const barra=partes.concat(ruim?[]:[['',c.luc,'#3fd18f']]).filter(x=>x[1]>0);
+ const tot=Math.max(c.preco,barra.reduce((a,x)=>a+x[1],0))||1;
+ const m=c.pct*100,nivel=ruim?['prej','Prejuízo']:m>=20?['otima','Margem ótima']:m>=10?['boa','Margem boa']:['baixa','Margem baixa'];
+ const lin=(l,v,cor,sl,cls)=>`<div class="ppleg-l${cls?' '+cls:''}"><i class="dot" style="background:${cor}"></i><span>${l}${sl||''}</span><span class="pc">${pc(Math.abs(v))}</span><span class="vl">${cls?'':'− '}${brl(v)}</span></div>`;
+ el.innerHTML=`<div class="ppr${ruim?' ruim':''}">
+  <div class="ppr-top"><div><span>${ruim?'Prejuízo por venda':'Você ganha por venda'}</span><b>${brl(c.luc)}</b></div><div class="ppr-pct"><b>${m.toFixed(1).replace('.',',')}%</b><span>do preço de venda</span><i class="ppr-selo ${nivel[0]}">${nivel[1]}</i></div></div>
+  <div class="ppbar" title="Para onde vai cada real da venda">${barra.map(x=>`<i style="width:${(x[1]/tot*100).toFixed(2)}%;background:${x[2]}"></i>`).join('')}</div>
+  <div class="pptot"><span>Preço de venda</span><b>${brl(c.preco)}</b></div>
+  <div class="ppleg">${partes.map(x=>lin(x[0],x[1],x[2],x[3])).join('')}${lin('Seu lucro',c.luc,ruim?'var(--bad)':'#3fd18f','','luc')}</div>
+ </div>
  ${deg?`<div class="ppdegrau"><div>${pico('preco','var(--g2)',16)}</div><div><b>Dica: R$ 78,90 rende mais</b><span>Abaixo de R$ 79 o envio é bem mais barato. Você ganharia ${brl(deg.sug)} por venda em vez de ${brl(deg.agora)}.</span><button data-a="anDegrau">Usar R$ 78,90</button></div></div>`:''}
  ${ruim?`<div class="ppaviso" style="margin-top:12px">${pico('alerta','#ffbf80',16)} Com esse preço você vende no prejuízo.</div>`:''}`;
  const pp=$('#qzPvP');if(pp)pp.textContent=c.preco>0?brl(c.preco):'—';const pf=$('#qzPvF');if(pf)pf.textContent=c.preco>=TX.GRATIS?'Frete grátis':'';
@@ -1860,7 +1897,7 @@ function anDesenha(){
  if(AN.motor==='lucro'){const ip=$('#anP');if(ip&&document.activeElement!==ip)ip.value=c.preco?c.preco.toFixed(2).replace('.',','):''}
  else{const il=$('#anL');if(il&&document.activeElement!==il)il.value=(c.pct*100).toFixed(1).replace('.',',')}
  $$('[data-a=anTipo]').forEach(x=>x.classList.toggle('on',x.dataset.t===AN.tipo));
- $$('[data-a=anAtalho]').forEach(x=>x.classList.toggle('on',AN.motor==='lucro'&&+x.dataset.v===AN.lucro));
+ $$('[data-a=anAtalho]').forEach(x=>{x.classList.toggle('on',AN.motor==='lucro'&&+x.dataset.v===AN.lucro);const sm=x.querySelector('small');if(sm)sm.textContent=anLucroDaMeta(c.custo,+x.dataset.v)});
  anBotoes();anPerguntarExato();
 }
 async function anDetalhes(pid){
@@ -2404,7 +2441,7 @@ publicar(){
     <div class="pptipos">${[['classico','Clássico','Comissão menor'],['premium','Premium','Parcelado sem juros']].map(([k,n,d])=>`<button class="pptipo" data-a="anTipo" data-t="${k}"><b>${n}</b><span>${d}</span></button>`).join('')}</div>
     <div class="qzdica">${ico('M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z','#F2DB41',15)}<span><b>Dica de ouro:</b> comece no Clássico com 25% a 30% de lucro. Quando as vendas engrenarem, teste o Premium: ele mostra o parcelamento sem juros e costuma vender mais.</span></div></div>
    <div class="qzcard">${qzCardH(PI.preco,'Quanto você quer ganhar','Escolha um atalho ou digite o preço ou o lucro.','',2)}
-    <div class="ppatalhos"><span>Lucro rápido</span>${[15,20,30,40].map(v=>`<button data-a="anAtalho" data-v="${v}">${v}%</button>`).join('')}</div>
+    ${anMetasH()}
     <div class="pp3"><label class="ppcampo"><span>Preço de venda</span><div class="ppgrupo"><em>R$</em><input id="anP" data-in="anP" inputmode="decimal" value="${AN.motor==='preco'&&AN.preco?AN.preco.toFixed(2).replace('.',','):''}"></div></label><label class="ppcampo"><span>Lucro</span><div class="ppgrupo"><input id="anL" data-in="anL" inputmode="decimal" value="${AN.motor==='lucro'?AN.lucro:''}"><em>%</em></div></label><label class="ppcampo"><span>Imposto</span><div class="ppgrupo"><input id="anI" data-in="anI" inputmode="decimal" value="${String(AN.imposto).replace('.',',')}"><em>%</em></div></label></div>
     <div class="ppcampo" style="margin-top:14px"><span>Frete</span><div id="anFrete"></div></div></div>
   </div><div class="qzcol qzlado">
@@ -2444,7 +2481,7 @@ preparar(){
   <div class="ppsec-h"><span class="ppnum">3</span><div><h3>Preço e lucro</h3><p>Escolha quanto quer ganhar.</p></div></div>
   <div class="pptipos">${[['classico','Clássico','Comissão menor'],['premium','Premium','Parcelado sem juros']].map(([k,n,d])=>`<button class="pptipo" data-a="anTipo" data-t="${k}" ${pub?'disabled':''}><b>${n}</b><span>${d}</span></button>`).join('')}</div>
   ${pub?'<small class="ppnota" style="margin-top:-4px">O tipo não muda depois de publicado.</small>':''}
-  <div class="ppatalhos"><span>Lucro rápido</span>${[15,20,30,40].map(v=>`<button data-a="anAtalho" data-v="${v}">${v}%</button>`).join('')}</div>
+  ${anMetasH()}
   <div class="pp3"><label class="ppcampo"><span>Preço de venda</span><div class="ppgrupo"><em>R$</em><input id="anP" data-in="anP" inputmode="decimal" value="${AN.motor==='preco'&&AN.preco?AN.preco.toFixed(2).replace('.',','):''}"></div></label><label class="ppcampo"><span>Lucro</span><div class="ppgrupo"><input id="anL" data-in="anL" inputmode="decimal" value="${AN.motor==='lucro'?AN.lucro:''}"><em>%</em></div></label><label class="ppcampo"><span>Imposto</span><div class="ppgrupo"><input id="anI" data-in="anI" inputmode="decimal" value="${String(AN.imposto).replace('.',',')}"><em>%</em></div></label></div>
   <div class="ppcampo" style="margin-top:12px"><span>Frete</span><div id="anFrete"></div></div>
   <div id="anCalc"></div>
